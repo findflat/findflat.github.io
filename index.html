@@ -2225,7 +2225,8 @@ async function init(){
     const mk = await google.maps.importLibrary('marker');
     G = {Map3DElement:m3.Map3DElement, Marker3DElement:m3.Marker3DElement, Marker3DInteractiveElement:m3.Marker3DInteractiveElement, AltitudeMode:m3.AltitudeMode, MapMode:m3.MapMode, PinElement:mk.PinElement, Polyline3DElement:m3.Polyline3DElement};
     MESH = m3.AltitudeMode && m3.AltitudeMode.RELATIVE_TO_MESH || null;
-    map3d = safeNew(G.Map3DElement, Object.assign(overviewCam(), {mode:modeVal('HYBRID')}));
+    map3d = safeNew(G.Map3DElement, Object.assign(overviewCam(), {mode:modeVal('HYBRID'), defaultUIHidden:true, defaultUIDisabled:true}));   // Google's own zoom, move, rotate and tilt buttons crowd the page; the page has its own controls
+    try { map3d.defaultUIHidden = true; map3d.setAttribute('default-ui-hidden', ''); } catch (e) {}
     $('#map').innerHTML = ''; $('#map').append(map3d);
     map3d.addEventListener('gmp-click', e => {
       const p = e.position; if (!p) return;
