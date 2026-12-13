@@ -1071,7 +1071,7 @@ const BUILDINGS = RAW.map((r, i) => {
   for (let k = 0; k < ring.length; k += 2) ringM.push([c[0] + ring[k] / 10, c[1] + ring[k + 1] / 10]);
   const area = AREAS[ai].id, kind = KINDS[ki];
   const b = {id:'b' + i, kind, area, d:area, floors:st, height:Math.round(H), top, fhReal:fh, podReal:Math.max(0, H - st * fh - (H > 120 ? 6 : 1)),
-    lat, lng, ringM, skip:'none', sz:st >= 30 ? [.75, .95] : [.5, .75], base:Math.round(AREA_PSF[area] * (st >= 30 ? 1.22 : 1) * (.93 + ((i * 37) % 15) / 100))};
+    lat, lng, ringM, baseM:base, skip:'none', sz:st >= 30 ? [.75, .95] : [.5, .75], base:Math.round(AREA_PSF[area] * (st >= 30 ? 1.22 : 1) * (.93 + ((i * 37) % 15) / 100))};
   if (kind === 'ind') b.base = Math.round(IND_PSF * (.9 + ((i * 13) % 20) / 100));
   if (kind === 'com') b.base = Math.round(COM_PSF * (.9 + ((i * 17) % 20) / 100));
   if (st >= 30 && kind === 'res'){ b.skip = 'all4'; b.start = 5; }
@@ -1258,6 +1258,11 @@ const zoneTxt = z => T(ZONES[z][0], ZONES[z][1]);
 const floorText = l => l.zoneOnly ? zoneTxt(l.zone) : floorLab(l.label);
 const viewTxt = l => T(l.view, l.viewZh);
 function zoneRange(b, z){ const [, , a, c] = ZONES[z]; return [Math.floor(b.floors * a), Math.max(Math.floor(b.floors * a), Math.ceil(b.floors * c) - 1)]; }
+// Floor lines and unit pins use one fixed height (the building's own ground level, in metres above sea level, plus the floor height), so every floor is level.
+// Measuring from Google's ground model made lines tilt wherever the ground under a tower slopes or steps (podiums, hillsides).
+const DZ = (() => { try { const v = parseFloat(new URLSearchParams(location.search).get('dz')); return isFinite(v) ? v : 0; } catch (e) { return 0; } })();
+const gAlt = b => (b && b.baseM != null ? b.baseM : 0) + DZ;
+const absMode = () => (G.AltitudeMode && G.AltitudeMode.ABSOLUTE) || null;
 function listingAlt(l){ const b = bld(l.b); const i = l.zoneOnly ? (zoneRange(b, l.zone)[0] + zoneRange(b, l.zone)[1]) / 2 : l.idx; return b.pod + (i + .5) * b.fh; }
 
 /* ---------- filter bar and the list of what is in view ---------- */
@@ -1548,7 +1553,7 @@ function keepTilt(def){ try { const t = +map3d.tilt; return isFinite(t) && t > 0
 function overviewCam(){ return {center:{lat:AREA.lat, lng:AREA.lng, altitude:20}, range:OVERVIEW.range, tilt:OVERVIEW.tilt || 55, heading:OVERVIEW.heading}; }
 function areaCam(a){ return {center:{lat:a.lat, lng:a.lng, altitude:30}, range:W.areaRange || 950, tilt:keepTilt(60), heading:keepHeading(OVERVIEW.heading)}; }
 function districtCam(d){ return {center:{lat:d.lat, lng:d.lng, altitude:40}, range:520, tilt:keepTilt(62), heading:keepHeading(305)}; }
-function buildingCam(b){ return {center:{lat:b.lat, lng:b.lng, altitude:b.height * .45}, range:Math.max(170, b.height * 2.6), tilt:keepTilt(70), heading:keepHeading(28)}; }
+function buildingCam(b){ return {center:{lat:b.lat, lng:b.lng, altitude:gAlt(b) + b.height * .45}, range:Math.max(170, b.height * 2.6), tilt:keepTilt(70), heading:keepHeading(28)}; }
 
 const PIN_ALPHA = .72; // how see-through pins are (1 = solid)
 function withAlpha(c, a){
@@ -1816,8 +1821,8 @@ if (!SCH.items.length) $('#btnSchools').style.display = 'none';
 let bands = [];
 function ringAt(b, alt, color, width, occl){
   if (!G.Polyline3DElement) return;
-  const band = bandOf(b), coords = band.concat([band[0]]).map(([lng, lat]) => ({lat, lng, altitude:alt}));
-  const pl = safeNew(G.Polyline3DElement, {coordinates:coords, altitudeMode:G.AltitudeMode.RELATIVE_TO_GROUND, strokeColor:color, strokeWidth:width, outerColor:'rgba(255,255,255,.9)', outerWidth:occl ? .35 : .2, drawsOccludedSegments:!!occl});
+  const band = bandOf(b), ab = absMode(), z = ab ? alt + gAlt(b) : alt, coords = band.concat([band[0]]).map(([lng, lat]) => ({lat, lng, altitude:z}));
+  const pl = safeNew(G.Polyline3DElement, {coordinates:coords, altitudeMode:ab || G.AltitudeMode.RELATIVE_TO_GROUND, strokeColor:color, strokeWidth:width, outerColor:'rgba(255,255,255,.9)', outerWidth:occl ? .35 : .2, drawsOccludedSegments:!!occl});
   map3d.append(pl); bands.push(pl);
 }
 // Unit pins sit in one column on the right-hand side of the block, as seen from the camera.
@@ -1829,7 +1834,7 @@ function unitPinPos(b, l){
 }
 function repositionPins(){
   if (!S.b) return; const b = bld(S.b);
-  vis(b).forEach(l => { const m = markers.get(l.id); if (!m) return; const p = unitPinPos(b, l); try { m.position = {lat:p.lat, lng:p.lng, altitude:listingAlt(l)}; } catch (e) {} });
+  vis(b).forEach(l => { const m = markers.get(l.id); if (!m) return; const p = unitPinPos(b, l); try { m.position = {lat:p.lat, lng:p.lng, altitude:listingAlt(l) + (absMode() ? gAlt(b) : 0)}; } catch (e) {} });
 }
 function drawMarkers(){
   if (V2.on){ clearMarkers(); bands.forEach(x => x.remove()); bands = []; draw2dPins(); draw2dSel(); return; }
@@ -1841,7 +1846,7 @@ function drawMarkers(){
     const sel = S.sel === l.id, alt = listingAlt(l);
     ringAt(b, alt, sel ? 'rgba(240,162,58,1)' : l.mode === 'buy' ? 'rgba(14,106,115,.9)' : 'rgba(47,111,176,.9)', sel ? 9 : 4, sel);
     const p = unitPinPos(b, l);
-    const m = safeNew(G.Marker3DInteractiveElement, {position:{lat:p.lat, lng:p.lng, altitude:alt}, altitudeMode:G.AltitudeMode.RELATIVE_TO_GROUND, drawsWhenOccluded:true, zIndex:sel ? 20 : 5, title:`${floorText(l)} · ${fmtShort(l)}`});
+    const m = safeNew(G.Marker3DInteractiveElement, {position:{lat:p.lat, lng:p.lng, altitude:alt + (absMode() ? gAlt(b) : 0)}, altitudeMode:absMode() || G.AltitudeMode.RELATIVE_TO_GROUND, drawsWhenOccluded:true, zIndex:sel ? 20 : 5, title:`${floorText(l)} · ${fmtShort(l)}`});
     m.append(mkPin(sel ? '#F0A23A' : l.mode === 'buy' ? '#0E6A73' : '#2F6FB0', l.zoneOnly ? '≈' : String(l.label), sel ? 1.2 : .85, sel ? 1 : .92));
     m.addEventListener('gmp-click', ev => { try { ev.stopPropagation(); } catch (e) {} selectListing(l.id, false); });
     map3d.append(m); markers.set(l.id, m);
@@ -1860,17 +1865,17 @@ function selectListing(id, fly){
   if (S.b !== l.b){ S.b = l.b; }
   S.sel = id; exitView(false); renderSide(); drawMarkers(); showPop(id);
   const card = document.querySelector(`.ucard[data-l="${id}"]`); if (card) card.scrollIntoView({block:'nearest', behavior:'smooth'});
-  if (fly && bld(l.b).lat != null){ const b = bld(l.b), p = wallPoint(b, l.hd, 0); cam({center:{lat:p.lat, lng:p.lng, altitude:listingAlt(l)}, range:230, tilt:keepTilt(70), heading:keepHeading((l.hd + 180) % 360)}); }
+  if (fly && bld(l.b).lat != null){ const b = bld(l.b), p = wallPoint(b, l.hd, 0); cam({center:{lat:p.lat, lng:p.lng, altitude:listingAlt(l) + gAlt(bld(l.b))}, range:230, tilt:keepTilt(70), heading:keepHeading((l.hd + 180) % 360)}); }
 }
 function viewFrom(id){
   const l = byId(id); if (!l) return;
   if (V2.on){ set2D(false); setTimeout(() => viewFrom(id), 600); return; }   // the view from a flat needs the 3D map
   if (bld(l.b).lat == null) return msg(T('This block has no map position yet, so the floor view is not available.', '這幢大廈暫時未有地圖位置，未能顯示樓層景觀。'));
   hidePop(); if (S.sel !== id) { S.sel = id; S.b = l.b; renderSide(); drawMarkers(); }
-  const b = bld(l.b), R = 420, alt = listingAlt(l);
+  const b = bld(l.b), R = 420, alt = listingAlt(l), g0 = gAlt(b);
   const tilt = alt < R * Math.cos(86 * Math.PI / 180) ? Math.acos(Math.max(.01, alt) / R) * 180 / Math.PI : 86; // keep the eye at floor height for low floors
   const camPos = wallPoint(b, l.hd, 3), ctr = offset(camPos.lat, camPos.lng, R * Math.sin(tilt * Math.PI / 180), l.hd);
-  cam({center:{lat:ctr.lat, lng:ctr.lng, altitude:Math.max(0, alt - R * Math.cos(tilt * Math.PI / 180))}, range:R, tilt, heading:l.hd}, 2600);
+  cam({center:{lat:ctr.lat, lng:ctr.lng, altitude:Math.max(0, g0 + alt - R * Math.cos(tilt * Math.PI / 180))}, range:R, tilt, heading:l.hd}, 2600);
   S.viewing = id;
   setViewbar(l); $('#viewbar').classList.add('on');
 }
