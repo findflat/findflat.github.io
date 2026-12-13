@@ -978,7 +978,7 @@ body.v2d #attr2d{display:block}
 /* ---------- data ---------- */
 const AREA = {name:'Hong Kong', zh:'香港', lat:22.3400, lng:114.1600, blurb:'across all 18 districts', blurbZh:'涵蓋全港十八區'};
 const OVERVIEW = {range:62000, heading:0, tilt:28};
-const WIDE = {areaRange:6500, heatMax:30000, listCap:150, schMax:9000, cells:[[300,0],[550,90],[900,150],[1300,220],[2000,320],[3000,450],[4500,650],[6500,850],[10000,1200],[16000,2000],[26000,3500],[1e9,6000]]};
+const WIDE = {areaRange:6500, heatMax:30000, listCap:150, schMax:9000, cells:[[650,0],[950,100],[1300,160],[1800,240],[2600,340],[3600,480],[5000,680],[6500,850],[10000,1200],[16000,2000],[26000,3500],[1e9,6000]]};
 const AREAS = [
   {id:'CW', name:'Central and Western', zh:'中西區', lat:22.2836, lng:114.1491},
   {id:'EA', name:'Eastern', zh:'東區', lat:22.2853, lng:114.2153},
@@ -1601,15 +1601,15 @@ function safeNew(Cls, opts){
 let MESH = null; // AltitudeMode.RELATIVE_TO_MESH when this API version has it
 function clearMarkers(){ markers.forEach(m => m.remove()); markers.clear(); }
 // only the buildings nearest the middle of the view get a pin, so the map stays quick with ~1,900 buildings
-const MAXPINS = 220; let pinMode = null, lastPinCam = null, pollPrev = null;
+const MAXPINS = 280; let pinMode = null, lastPinCam = null, pollPrev = null;
 function camNow(){
   if (V2.on && V2.eng){ const v = M2.view(); return {lat:v.lat, lng:v.lng, range:m2range(v.zoom, v.lat)}; }
   try { const c = map3d.center; const lat = typeof c.lat === 'function' ? c.lat() : c.lat, lng = typeof c.lng === 'function' ? c.lng() : c.lng;
     return typeof lat === 'number' && typeof lng === 'number' ? {lat, lng, range:+map3d.range || 1500} : null; } catch (e) { return null; }
 }
 // Zoomed out, buildings are grouped into counted bubbles on a grid. The grid gets finer as the camera comes closer,
-// a bubble that holds one building turns into that building's own pin, and below 1,100 m every building has its own pin.
-const CELLS = W.cells || [[300, 0], [550, 90], [900, 150], [1300, 200], [1800, 260], [2600, 330], [4000, 450], [6500, 750], [1e9, 1200]];
+// a bubble that holds one building turns into that building's own pin, and below about 650 m every building has its own pin.
+const CELLS = W.cells || [[650, 0], [950, 100], [1300, 160], [1800, 230], [2600, 330], [4000, 450], [6500, 750], [1e9, 1200]];
 // the range that splits a bubble: just inside the next finer grid
 const finerRange = cell => { const i = CELLS.findIndex(x => x[1] === cell); return i > 0 ? Math.max(190, CELLS[i - 1][0] * .8) : 650; }; let lastCell = 0;
 const clusterCell = r => CELLS.find(x => r < x[0])[1];
