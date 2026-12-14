@@ -1194,6 +1194,7 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
   });
 }
 (typeof PROPERTY_LISTINGS === 'undefined' ? [] : PROPERTY_LISTINGS).forEach((entry, index) => {
+  if ((entry.kind ?? 'res') !== 'res') return;
   const b = buildingsByName.get(entry.building);
   if (!b) return; // unavailable in this regional map, or the name is ambiguous
   b.listings.push({
@@ -1250,7 +1251,7 @@ const S = {mode:'buy', b:null, sel:null, hl:null, viewing:null, area:null, porta
 const LOC = {done:false, n:0};
 const $ = s => document.querySelector(s);
 /* ---------- filters, the same ones HK property sites offer ---------- */
-const F = {pmin:null, pmax:null, smin:null, smax:null, beds:new Set(), zone:new Set(), view:new Set(), kind:new Set(), sort:'near', open:null};
+const F = {pmin:null, pmax:null, smin:null, smax:null, beds:new Set(), zone:new Set(), view:new Set(), sort:'near', open:null};
 let FV = 0, FCOUNT = '';
 const VG = {'Harbour view':'sea', 'Sea view':'sea', 'Tolo Harbour view':'sea', 'Hill view':'hill', 'Park view':'park', 'Garden view':'park', 'City view':'city'};
 const VGN = {sea:['Sea / harbour', '海景'], hill:['Hill', '山景'], park:['Park / garden', '公園/園景'], city:['City', '城市景'], oth:['Other', '其他']};
@@ -1258,7 +1259,6 @@ const KN = {res:['Residential', '住宅'], ind:['Industrial', '工業大廈'], c
 const PRICES = {buy:[3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50], rent:[8000, 10000, 15000, 20000, 30000, 40000, 60000, 80000]};
 const SIZES = [300, 400, 500, 600, 800, 1000, 1500, 2000, 3000];
 const lzone = l => l.zone;
-const lkind = l => l.kind;
 function passF(l){
   if (F.pmin != null && l.price < F.pmin) return false;
   if (F.pmax != null && l.price > F.pmax) return false;
@@ -1266,10 +1266,9 @@ function passF(l){
   if (F.smax != null && l.size > F.smax) return false;
   if (F.beds.size && !F.beds.has(Math.min(4, l.beds))) return false;
   if (F.zone.size && !F.zone.has(lzone(l))) return false;
-  if (F.kind.size && !F.kind.has(lkind(l))) return false;
   return true;
 }
-const fOn = () => F.pmin != null || F.pmax != null || F.smin != null || F.smax != null || F.beds.size > 0 || F.zone.size > 0 || F.kind.size > 0;
+const fOn = () => F.pmin != null || F.pmax != null || F.smin != null || F.smax != null || F.beds.size > 0 || F.zone.size > 0;
 // listings that pass the buy/rent tab and the filters, cached until either changes
 const vis = b => { if (b._vk === FV) return b._v; b._vk = FV; return b._v = b.listings.filter(l => l.mode === S.mode && passF(l)); };
 const pM = v => v.toFixed(v < 10 ? 2 : 1);
@@ -1293,7 +1292,6 @@ const absMode = () => (G.AltitudeMode && G.AltitudeMode.ABSOLUTE) || null;
 function listingAlt(l){ const b = bld(l.b); const i = l.zoneOnly ? (zoneRange(b, l.zone)[0] + zoneRange(b, l.zone)[1]) / 2 : -0.5; return b.pod + (i + .5) * b.fh; }
 
 /* ---------- filter bar and the list of what is in view ---------- */
-const KINDS_ON = [...new Set(BUILDINGS.map(b => b.kind === 'mfsc' ? 'res' : b.kind))].filter(k => KN[k]);
 const pLab = v => S.mode === 'buy' ? (isZh() ? '$' + zh(wan(v)) : 'HK$' + v + 'M') : (isZh() ? '$' : 'HK$') + v.toLocaleString();
 const sLab = v => T(`${v.toLocaleString()} sq ft`, `${v.toLocaleString()}呎`);
 function rangeSum(lo, hi, fmt){
@@ -1309,7 +1307,6 @@ function fSum(k){
   if (k === 'beds') return [...F.beds].sort().map(BEDN).join(isZh() ? '、' : ', ');
   if (k === 'zone') return ['low', 'mid', 'high'].filter(z => F.zone.has(z)).map(zoneTxt).join(isZh() ? '、' : ', ');
   if (k === 'view') return Object.keys(VGN).filter(z => F.view.has(z)).map(z => T(VGN[z][0], VGN[z][1])).join(isZh() ? '、' : ', ');
-  if (k === 'kind') return Object.keys(KN).filter(z => F.kind.has(z)).map(z => T(KN[z][0], KN[z][1])).join(isZh() ? '、' : ', ');
   return '';
 }
 function fPanel(){
@@ -1322,13 +1319,11 @@ function fPanel(){
   if (k === 'beds') body = `<div class="fos">${[0, 1, 2, 3, 4].map(b => tog('beds', b, BEDN(b), F.beds.has(b))).join('')}</div>`;
   if (k === 'zone') body = `<div class="fos">${['low', 'mid', 'high'].map(z => tog('zone', z, zoneTxt(z), F.zone.has(z))).join('')}</div>`;
   if (k === 'view') body = `<div class="fos">${Object.keys(VGN).map(z => tog('view', z, T(VGN[z][0], VGN[z][1]), F.view.has(z))).join('')}</div>`;
-  if (k === 'kind') body = `<div class="fos">${KINDS_ON.map(z => tog('kind', z, T(KN[z][0], KN[z][1]), F.kind.has(z))).join('')}</div>`;
   return `<div class="fpanel">${body}<div class="ffoot"><button class="flink" data-fx="${k}">${T('Reset', '重設')}</button><button class="flink on" data-fp="${k}">${T('Done', '完成')}</button></div></div>`;
 }
 const SORTS = {near:['Nearest to map centre', '最近地圖中心'], plo:['Price, low to high', '價錢由低至高'], phi:['Price, high to low', '價錢由高至低'], sz:['Largest first', '面積由大至小'], psf:['Price per sq ft, low to high', '呎價由低至高'], nw:['Recently checked or updated', '最近查閱或更新']};
 function fbarInner(){
   const chips = [['price', T('Price', '價錢')], ['size', T('Saleable area', '實用面積')], ['beds', T('Bedrooms', '房間')], ['zone', T('Floor', '樓層')]];
-  if (KINDS_ON.length > 1) chips.push(['kind', T('Type', '類型')]);
   return `<div class="fbar">${chips.map(([k, lab]) => { const sm = fSum(k); return `<button class="fb${sm ? ' act' : ''}${F.open === k ? ' open' : ''}" data-fp="${k}">${sm || lab}</button>`; }).join('')}${fOn() ? `<button class="fb clr" data-fx="all">${T('Clear all', '清除全部')}</button>` : ''}</div>${fPanel()}`;
 }
 function fsumInner(){
@@ -1338,7 +1333,7 @@ function refreshFbar(){ const el = $('#fchips'); if (el) el.innerHTML = fbarInne
 function fClear(k){
   if (k === 'price' || k === 'all'){ F.pmin = F.pmax = null; }
   if (k === 'size' || k === 'all'){ F.smin = F.smax = null; }
-  ['beds', 'zone', 'view', 'kind'].forEach(x => { if (k === x || k === 'all') F[x].clear(); });
+  ['beds', 'zone', 'view'].forEach(x => { if (k === x || k === 'all') F[x].clear(); });
 }
 function applyF(){
   FV++; VL.n = 30;
@@ -1431,15 +1426,15 @@ function portalLinks(){
     houseRegion = 2;
   } else if (mapArea){
     const [schoolNet, region] = PORTAL_DISTRICTS[area];
-    route = schoolNet ? `/apartment/secondary-schoolnet-${schoolNet}` : '/a170';
+    route = schoolNet ? `/secondary-schoolnet-${schoolNet}` : '/a170';
     label = isZh() ? zh(mapArea.zh) : mapArea.name;
     houseRegion = region;
   }
   const houseScope = T(...HOUSE730_REGIONS[houseRegion]);
-  const houseRoute = houseRegion ? `hk0${houseRegion}/` : '';
+  const houseRoute = houseRegion ? `hk0${houseRegion}t1/` : 't1/';
   return `<fieldset class="portal-links">
-    <legend>${mode === 'rent' ? T('Live rental searches','網站最新租盤') : T('Live sale searches','網站最新售盤')}</legend>
-    <div><a href="https://www.28hse.com/en/${mode}${route}" target="_blank" rel="noopener noreferrer">28Hse · ${label}</a>
+    <legend>${mode === 'rent' ? T('Residential rentals','住宅租盤') : T('Residential sales','住宅售盤')}</legend>
+    <div><a href="https://www.28hse.com/en/${mode}/apartment${route}" target="_blank" rel="noopener noreferrer">28Hse · ${label}</a>
     <a href="https://www.house730.com/en-us/${mode}/${houseRoute}" target="_blank" rel="noopener noreferrer">House730 · ${houseScope}</a></div>
   </fieldset>`;
 }
