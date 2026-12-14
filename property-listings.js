@@ -27,7 +27,20 @@ const PROPERTY_LISTINGS = [
   {building:'Cullinan West Tower 7', mode:'buy', price:14000000, size:526, beds:2, zone:'low', flat:'L', updated:'2026-12-14',
     url:'https://hk.centanet.com/findproperty/en/detail/Cullinan-West_MXL979?theme=buy'},
   {building:'Cullinan West Tower 7', mode:'rent', price:26000, size:353, beds:1, zone:'mid', flat:'F', updated:'2026-12-14',
-    url:'https://hk.centanet.com/findproperty/en/detail/CULLINAN-WEST-Phase-5-Cullinan-West-III-TOWER-7_MXL894?theme=rent'}
+    url:'https://hk.centanet.com/findproperty/en/detail/CULLINAN-WEST-Phase-5-Cullinan-West-III-TOWER-7_MXL894?theme=rent'},
+  {building:'The Crescent Block A', mode:'rent', price:55700, size:2264, beds:3, floor:13, flat:'B', checked:'2026-12-14', provider:'gpa',
+    url:'https://www.gpaproperty.gov.hk/en/map-rent_d_result.html?id=2681'},
+  {building:'91 Broadcast Drive Block A', mode:'rent', price:49000, size:2020, beds:2, floor:5, flat:'A', checked:'2026-12-14', provider:'gpa',
+    url:'https://www.gpaproperty.gov.hk/en/map-rent_d_result.html?id=2644'},
+  {building:'91 Broadcast Drive Block A', mode:'rent', price:57800, size:2312, beds:3, floor:5, flat:'B', checked:'2026-12-14', provider:'gpa',
+    url:'https://www.gpaproperty.gov.hk/en/map-rent_d_result.html?id=2645'},
+  {building:'91 Broadcast Drive Block A', mode:'rent', price:58400, size:2312, beds:3, floor:8, flat:'B', checked:'2026-12-14', provider:'gpa',
+    url:'https://www.gpaproperty.gov.hk/en/map-rent_d_result.html?id=2646'}
+];
+
+/* Source coordinates for buildings missing from the outline dataset. */
+const PROPERTY_LOCATIONS = [
+  {id:'gpa-91-broadcast-drive-a', name:'91 Broadcast Drive Block A', zh:'廣播道91號A座', area:'KC', lat:22.340519, lng:114.182692}
 ];
 
 /* Ranges from the recent residential sales shown in the linked transaction records.
