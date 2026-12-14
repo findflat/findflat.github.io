@@ -673,7 +673,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 //# sourceMappingURL=leaflet.js.map</script>
 <link rel="stylesheet" href="cesium/Widgets/widgets.css"><script>window.CESIUM_BASE_URL="cesium/";</script><script src="cesium/Cesium.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[Gov data] 搵樓通 Find Flat · 香港示範版</title>
+<title>搵樓通 Find Flat · 香港</title>
+<meta name="description" content="Browse Hong Kong residential properties for sale and rent by district, with building price ranges and links to original listings.">
 <style>
 :root{--ink:#1E2A2B;--ink2:#56646A;--line:#E3E7E6;--bg:#F6F7F5;--teal:#0E6A73;--teal2:#0A545B;--rent:#2F6FB0;--amber:#F0A23A;--card:#fff;--r:14px;
 --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"PingFang HK","Microsoft JhengHei",sans-serif}
@@ -961,19 +962,15 @@ body.v2d #btnLabels,body.v2d #btnCtrl{display:none}
 body.v2d #attr2d{display:block}
 </style>
 <style>#btnLabels{display:none!important}#attrgov{position:absolute;right:62px;bottom:2px;z-index:4;font-size:10.5px;color:#34484C;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px 6px 0 0;pointer-events:none;white-space:nowrap}body.v2d #attrgov{display:none}.cesium-viewer,.cesium-widget,.cesium-widget canvas{width:100%;height:100%}@media (max-width:860px){#attrgov{left:206px;right:62px;bottom:2px;font-size:8.5px;line-height:1.2;white-space:normal;border-radius:6px}}</style>
+<link rel="stylesheet" href="../site.css?v=1">
 </head>
 <body>
 <header>
-  <a class="brand" href="#" onclick="return false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.5 4 9.9 4 15.6 12 22 12 22s8-6.4 8-12.1C20 5.5 16.4 2 12 2z" fill="#0E6A73"/><rect x="9" y="6" width="6" height="9" rx="1" fill="#fff"/><path d="M10.4 8h3.2M10.4 10h3.2M10.4 12h3.2" stroke="#0E6A73" stroke-width="1"/></svg><span class="bn"><b class="bz" data-z="搵樓通">搵樓通</b><span class="be">Find Flat</span></span></a>
-  <nav class="tabs"><button class="tab on" data-mode="buy" data-i="buy">買樓</button><button class="tab" data-mode="rent" data-i="rent">租樓</button></nav>
-  <button class="city" id="cityBtn">🌐 <span class="cl" data-i="hk">香港</span> <small>▾</small>
-    <div class="citymenu" id="cityMenu"><div class="live"><span data-i="hk">香港</span> <span data-i="live">示範版</span></div><div><span data-i="sg">新加坡</span> <span data-i="soon">即將推出</span></div><div><span data-i="dx">杜拜</span> <span data-i="soon">即將推出</span></div><div><span data-i="sy">悉尼</span> <span data-i="soon">即將推出</span></div><div><span data-i="ny">紐約</span> <span data-i="soon">即將推出</span></div></div>
-  </button>
+  <a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.5 4 9.9 4 15.6 12 22 12 22s8-6.4 8-12.1C20 5.5 16.4 2 12 2z" fill="#0E6A73"/><rect x="9" y="6" width="6" height="9" rx="1" fill="#fff"/><path d="M10.4 8h3.2M10.4 10h3.2M10.4 12h3.2" stroke="#0E6A73" stroke-width="1"/></svg><span class="bn"><b class="bz" data-z="搵樓通">搵樓通</b><span class="be">Find Flat</span></span></a>
+  <nav class="tabs" aria-label="買賣及租賃 · Buy and rent"><button class="tab on" aria-pressed="true" data-mode="buy" data-i="buy">買樓</button><button class="tab" aria-pressed="false" data-mode="rent" data-i="rent">租樓</button></nav>
   <div class="lang" id="lang" role="group" aria-label="語言 Language"><button data-l="tc" class="on">繁</button><button data-l="sc">简</button><button data-l="en">EN</button></div>
-  <button class="signin" data-i="signin">登入</button>
 </header>
-<div class="note" id="note">僅為示範。樓宇輪廓、名稱、層數及高度來自地政總署的建築物資料，只包括五層或以上的大廈。分區按最近的學校概略劃分，邊界只供參考。所有盤源、價錢及經紀均為虛構。</div>
-<div id="fstrip"><input id="q" class="search" type="search" autocomplete="off"><div id="fchips"></div><div id="qdrop"></div></div>
+<div id="fstrip"><input id="q" class="search" type="search" aria-label="搜尋大廈或屋苑" autocomplete="off"><div id="fchips"></div><div id="qdrop"></div></div>
 <main>
   <aside><div class="pad" id="side"></div></aside>
   <section id="mapwrap">
@@ -982,7 +979,7 @@ body.v2d #attr2d{display:block}
     <div class="mapctl"><button id="btnOverview" data-i="overview">總覽</button><button id="btn2d">2D</button><button id="btnLabels">地圖：衛星</button><button id="btnSchools" class="sw" aria-pressed="false" title="顯示或隱藏學校"><span class="track"></span><span data-i="schools">學校</span><em id="schN"></em></button><button id="btnCtrl" title="反轉 Ctrl + 拖曳的旋轉方向" data-i="ctrl">Ctrl 拖曳 ⇄</button></div>
     <div id="viewbar"><div><b id="vbTitle"></b><small id="vbSub"></small></div><button id="btnBack" data-i="backtower">返回大廈</button></div>
     <div id="pinload" class="on"><i></i><span data-i="pinload">載入地圖及標記中…</span></div>
-    <div id="mapmsg"></div>
+    <div id="mapmsg" role="status"></div>
     <div id="unitpop"></div>
     <button id="btnLoc" title="我的位置" aria-label="我的位置"></button>
     <button id="btnGuide" title="地圖操作指南" aria-label="地圖操作指南"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
@@ -1028,7 +1025,6 @@ const W = (typeof WIDE !== 'undefined' && WIDE) || {};
 const area_ = id => AREAS.find(a => a.id === id);
 /* ---------- language: Traditional (default), Simplified, English ---------- */
 const SCM = {"並":"并","乾":"干","亞":"亚","佈":"布","來":"来","侶":"侣","俬":"私","倉":"仓","個":"个","倫":"伦","偉":"伟","傑":"杰","備":"备","傢":"家","傳":"传","僅":"仅","僑":"侨","價":"价","儀":"仪","億":"亿","儉":"俭","優":"优","儲":"储","儷":"俪","兒":"儿","內":"内","兩":"两","凍":"冻","凱":"凯","別":"别","則":"则","剛":"刚","創":"创","劃":"划","劇":"剧","劉":"刘","劍":"剑","勁":"劲","動":"动","務":"务","勝":"胜","勞":"劳","勳":"勋","勵":"励","匯":"汇","區":"区","協":"协","參":"参","吳":"吴","呂":"吕","員":"员","啓":"启","啟":"启","喬":"乔","單":"单","嗇":"啬","嚴":"严","囉":"啰","國":"国","圍":"围","園":"园","圓":"圆","圖":"图","團":"团","堅":"坚","堯":"尧","報":"报","場":"场","塢":"坞","墳":"坟","壇":"坛","壘":"垒","壩":"坝","壽":"寿","夢":"梦","奐":"奂","奧":"奥","奮":"奋","娛":"娱","婦":"妇","嫺":"娴","嫻":"娴","孫":"孙","學":"学","宮":"宫","實":"实","寧":"宁","寫":"写","寬":"宽","寶":"宝","將":"将","專":"专","尋":"寻","對":"对","導":"导","屆":"届","層":"层","屬":"属","岡":"冈","峯":"峰","島":"岛","峽":"峡","崑":"昆","崗":"岗","崙":"仑","嵐":"岚","嶺":"岭","巒":"峦","師":"师","幗":"帼","幹":"干","庫":"库","廈":"厦","廚":"厨","廠":"厂","廣":"广","廬":"庐","廳":"厅","張":"张","強":"强","彌":"弥","彥":"彦","後":"后","徑":"径","從":"从","復":"复","恆":"恒","悅":"悦","愛":"爱","愷":"恺","慤":"悫","慶":"庆","憲":"宪","憶":"忆","應":"应","懷":"怀","戀":"恋","戲":"戏","採":"采","揚":"扬","換":"换","搵":"揾","擁":"拥","據":"据","攏":"拢","數":"数","於":"于","昇":"升","時":"时","晉":"晋","暉":"晖","暢":"畅","暫":"暂","曉":"晓","書":"书","會":"会","東":"东","條":"条","棗":"枣","棟":"栋","棲":"栖","椏":"桠","楊":"杨","楓":"枫","業":"业","極":"极","榮":"荣","構":"构","樂":"乐","樑":"梁","樓":"楼","標":"标","樣":"样","樹":"树","樺":"桦","橋":"桥","機":"机","橫":"横","檔":"档","檢":"检","檳":"槟","櫃":"柜","櫚":"榈","櫻":"樱","權":"权","欽":"钦","歐":"欧","歡":"欢","歲":"岁","歷":"历","殯":"殡","殼":"壳","氣":"气","沒":"没","淺":"浅","測":"测","湯":"汤","準":"准","溫":"温","滙":"汇","滬":"沪","滾":"滚","滿":"满","漁":"渔","漢":"汉","漣":"涟","潔":"洁","潤":"润","澐":"沄","澤":"泽","濃":"浓","濟":"济","濤":"涛","濱":"滨","瀅":"滢","瀋":"沈","瀏":"浏","瀝":"沥","瀾":"澜","灝":"灏","灣":"湾","為":"为","烏":"乌","無":"无","煒":"炜","煥":"焕","熾":"炽","燈":"灯","營":"营","燦":"灿","爾":"尔","牽":"牵","獅":"狮","獨":"独","獲":"获","獻":"献","現":"现","瑋":"玮","瑤":"瑶","瑩":"莹","瑪":"玛","璣":"玑","環":"环","璽":"玺","瓊":"琼","瓏":"珑","產":"产","畢":"毕","畫":"画","當":"当","疊":"叠","療":"疗","癆":"痨","發":"发","盤":"盘","盧":"卢","眾":"众","硃":"朱","硤":"硖","碩":"硕","確":"确","碼":"码","礦":"矿","祿":"禄","禎":"祯","禮":"礼","稅":"税","稱":"称","穌":"稣","積":"积","穎":"颖","穩":"稳","窩":"窝","競":"竞","筆":"笔","節":"节","範":"范","築":"筑","篩":"筛","簡":"简","籬":"篱","粵":"粤","糧":"粮","紀":"纪","約":"约","紅":"红","納":"纳","紐":"纽","純":"纯","紗":"纱","級":"级","紡":"纺","細":"细","紹":"绍","組":"组","結":"结","絕":"绝","統":"统","絲":"丝","綉":"绣","經":"经","綜":"综","綠":"绿","維":"维","網":"网","綸":"纶","綺":"绮","綽":"绰","線":"线","緬":"缅","緯":"纬","練":"练","緻":"致","縉":"缙","縮":"缩","縱":"纵","總":"总","織":"织","繞":"绕","繡":"绣","繩":"绳","繼":"继","纓":"缨","纜":"缆","羅":"罗","羣":"群","義":"义","習":"习","翹":"翘","聖":"圣","聯":"联","聰":"聪","聲":"声","職":"职","聽":"听","聾":"聋","脫":"脱","腦":"脑","臟":"脏","臨":"临","臺":"台","與":"与","興":"兴","舊":"旧","艷":"艳","荊":"荆","莊":"庄","華":"华","菴":"庵","萊":"莱","萬":"万","葉":"叶","葦":"苇","葯":"药","蓋":"盖","蓮":"莲","蔣":"蒋","蔭":"荫","蕎":"荞","蕓":"芸","蕪":"芜","蕭":"萧","薈":"荟","薹":"苔","藍":"蓝","藝":"艺","藥":"药","蘆":"芦","蘇":"苏","蘊":"蕴","蘋":"苹","蘭":"兰","蘿":"萝","處":"处","虛":"虚","號":"号","蛺":"蛱","蜆":"蚬","螢":"萤","衆":"众","術":"术","衛":"卫","裝":"装","製":"制","視":"视","親":"亲","覺":"觉","覽":"览","觀":"观","計":"计","訊":"讯","訓":"训","託":"托","記":"记","訪":"访","設":"设","許":"许","診":"诊","評":"评","詠":"咏","試":"试","詩":"诗","話":"话","該":"该","誌":"志","認":"认","誕":"诞","語":"语","誠":"诚","誼":"谊","調":"调","請":"请","諸":"诸","諾":"诺","謀":"谋","謙":"谦","講":"讲","謝":"谢","證":"证","譚":"谭","譜":"谱","議":"议","護":"护","譽":"誉","讓":"让","豐":"丰","貝":"贝","貞":"贞","財":"财","貢":"贡","貧":"贫","貨":"货","貴":"贵","買":"买","貸":"贷","貼":"贴","貽":"贻","貿":"贸","賀":"贺","資":"资","賓":"宾","賜":"赐","賞":"赏","賡":"赓","賢":"贤","賦":"赋","質":"质","賴":"赖","賽":"赛","贊":"赞","趙":"赵","車":"车","軍":"军","軒":"轩","軟":"软","較":"较","載":"载","輔":"辅","輝":"辉","輪":"轮","轉":"转","辦":"办","農":"农","這":"这","連":"连","週":"周","進":"进","遊":"游","運":"运","過":"过","達":"达","遙":"遥","遜":"逊","遠":"远","適":"适","選":"选","邁":"迈","邊":"边","郵":"邮","鄉":"乡","鄒":"邹","鄧":"邓","鄭":"郑","鄰":"邻","鄺":"邝","醫":"医","釋":"释","釗":"钊","針":"针","鈀":"钯","鈕":"钮","鈞":"钧","鈴":"铃","鉅":"巨","鉑":"铂","銀":"银","銅":"铜","銓":"铨","銘":"铭","銳":"锐","鋁":"铝","鋼":"钢","錢":"钱","錦":"锦","錫":"锡","錶":"表","鍵":"键","鍾":"钟","鎖":"锁","鎮":"镇","鏈":"链","鏐":"镠","鏞":"镛","鏡":"镜","鐘":"钟","鐵":"铁","鐸":"铎","鑄":"铸","鑑":"鉴","鑣":"镳","鑰":"钥","鑼":"锣","鑽":"钻","鑾":"銮","長":"长","門":"门","閉":"闭","開":"开","閑":"闲","閒":"闲","間":"间","閘":"闸","閣":"阁","閩":"闽","關":"关","陞":"升","陳":"陈","陸":"陆","陽":"阳","隊":"队","際":"际","隨":"随","險":"险","隱":"隐","隻":"只","雋":"隽","雙":"双","雞":"鸡","離":"离","雲":"云","電":"电","靄":"霭","靈":"灵","靚":"靓","靜":"静","韋":"韦","韞":"韫","韻":"韵","頁":"页","頂":"顶","順":"顺","頌":"颂","預":"预","頓":"顿","領":"领","頤":"颐","頭":"头","頴":"颕","顏":"颜","類":"类","顧":"顾","顯":"显","風":"风","飛":"飞","飲":"饮","養":"养","餘":"余","館":"馆","餾":"馏","馬":"马","馮":"冯","馳":"驰","駐":"驻","駒":"驹","駝":"驼","駱":"骆","駿":"骏","騏":"骐","騰":"腾","騶":"驺","驃":"骠","驊":"骅","驤":"骧","驥":"骥","體":"体","魚":"鱼","魯":"鲁","鮑":"鲍","鮮":"鲜","鯉":"鲤","鰂":"鲗","鱷":"鳄","鳳":"凤","鳴":"鸣","鴨":"鸭","鴻":"鸿","鵑":"鹃","鵝":"鹅","鵠":"鹄","鵬":"鹏","鵲":"鹊","鶯":"莺","鶴":"鹤","鷗":"鸥","鷹":"鹰","鷺":"鹭","麗":"丽","麥":"麦","麵":"面","黃":"黄","點":"点","齊":"齐","齋":"斋","齡":"龄","龍":"龙","龐":"庞"};
-const NOTES = {en:'See each listing for its source and date. See the original advert for photographs, current price and availability. Building geometry is from the Lands Department.', tc:'來源及日期見各盤源。相片、最新叫價及放盤狀態請查閱原始廣告。樓宇資料來自地政總署。'};
 const TITLES = {"en": "Find Flat · Hong Kong", "tc": "搵樓通 Find Flat · 香港"};
 let LANG = 'tc'; try { const v = localStorage.getItem('fmh-lang'); if (v === 'tc' || v === 'sc' || v === 'en') LANG = v; } catch (e) {}
 const SCMAP = SCM;
@@ -1052,7 +1048,6 @@ function applyStatic(){
   document.querySelectorAll('[data-i]').forEach(el => { const u = UI[el.dataset.i]; if (u) el.textContent = T(u[0], u[1]); });
   document.querySelectorAll('[data-z]').forEach(el => { el.textContent = zh(el.dataset.z); });
   Object.entries(UIT).forEach(([id, u]) => { const el = document.getElementById(id); if (el){ el.title = T(u[0], u[1]); el.setAttribute('aria-label', T(u[0], u[1])); } });
-  document.getElementById('note').textContent = T(NOTES.en, NOTES.tc);
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
   document.getElementById('btnLabels').textContent = styleLbl(styleIx);
   syncFull(); syncLegTab(); sync2D(); drawCompass();
@@ -1329,7 +1324,7 @@ function fbarInner(){
 function fsumInner(){
   return `<span id="fcount">${FCOUNT}</span><select class="fsort" data-fsel="sort" aria-label="${T('Sort', '排序')}">${Object.keys(SORTS).map(k => `<option value="${k}"${F.sort === k ? ' selected' : ''}>${T(SORTS[k][0], SORTS[k][1])}</option>`).join('')}</select>`;
 }
-function refreshFbar(){ const el = $('#fchips'); if (el) el.innerHTML = fbarInner(); const qi = $('#q'); if (qi){ qi.placeholder = T('Search a building or estate', '搜尋大廈或屋苑'); if (qi.value !== S.q) qi.value = S.q; if ($('#qdrop').classList.contains('on')) renderResults(); } const m = $('#fsum'); if (m) m.innerHTML = fsumInner(); }
+function refreshFbar(){ const el = $('#fchips'); if (el) el.innerHTML = fbarInner(); const qi = $('#q'); if (qi){ qi.placeholder = T('Search a building or estate', '搜尋大廈或屋苑'); qi.setAttribute('aria-label', qi.placeholder); if (qi.value !== S.q) qi.value = S.q; if ($('#qdrop').classList.contains('on')) renderResults(); } const m = $('#fsum'); if (m) m.innerHTML = fsumInner(); }
 function fClear(k){
   if (k === 'price' || k === 'all'){ F.pmin = F.pmax = null; }
   if (k === 'size' || k === 'all'){ F.smin = F.smax = null; }
@@ -1354,12 +1349,18 @@ function inViewList(c){
 }
 function vcard(l){
   const b = bld(l.b), cls = (S.sel === l.id ? ' sel' : '') + (S.hl === l.b ? ' hl' : '');
-  return `<div class="ucard vc${cls}" data-l="${l.id}"><div class="vx"><div class="vt"><div class="pr">${fmtPrice(l)}</div></div><div class="vb">${bTitle(b)}</div>
-    <div class="fl">${[listingPosition(l), sLab(l.size)].filter(Boolean).join(' · ')}${l.beds ? ' · ' + BEDN(l.beds) : ''}</div>
-    <div class="sp">${l.mode === 'buy' ? T(`HK$${l.psf.toLocaleString()}/sq ft`, `實用呎價 HK$${l.psf.toLocaleString()}`) + ' · ' : ''}${listingDate(l)}</div></div></div>`;
+  const source = l.provider === 'gpa' ? T('Government Property Agency', '政府產業署') : T('Centaline', '中原地產');
+  const facts = [listingPosition(l), sLab(l.size), l.beds == null ? '' : BEDN(l.beds)];
+  if (l.mode === 'buy') facts.push(T(`HK$${l.psf.toLocaleString()}/sq ft`, `實用呎價 HK$${l.psf.toLocaleString()}`));
+  return `<article class="listing-preview"><button type="button" class="ucard vc${cls}" data-l="${l.id}">
+    <span class="pr">${fmtPrice(l)}</span><span class="vb">${bTitle(b)}</span>
+    <span class="fl">${facts.filter(Boolean).join(' · ')}</span>
+  </button><div class="listing-meta"><span>${listingDate(l)}</span>
+    <a href="${l.url}" target="_blank" rel="noopener noreferrer">${source} ↗</a></div></article>`;
 }
 function renderInView(c){
   const el = $('#vlist'); if (!el) return;
+  const focusedListing = el.querySelector('button[data-l]:focus')?.dataset.l;
   c = c || camNow() || {lat:AREA.lat, lng:AREA.lng, range:OVERVIEW.range}; vlCam = c;
   const all = inViewList(c), n = all.length, shown = all.slice(0, VL.n), buy = S.mode === 'buy';
   FCOUNT = n ? T(`${n.toLocaleString()} ${buy ? 'for sale' : 'for rent'} in view`, `畫面內 ${n.toLocaleString()} 個${buy ? '放售' : '放租'}盤`) : T('Nothing in view', '畫面內沒有盤');
@@ -1367,6 +1368,7 @@ function renderInView(c){
   el.innerHTML = shown.map(o => vcard(o.l)).join('')
     + (n > shown.length ? `<button class="more" data-more>${T(`Show more (${(n - shown.length).toLocaleString()} left)`, `顯示更多（尚有 ${(n - shown.length).toLocaleString()} 個）`)}</button>` : '')
     + (!n ? `<p class="sub">${fOn() ? T('Nothing here matches your filters. Try widening them, or move the map.', '這個範圍內沒有符合條件的盤。可以放寬篩選條件，或移動地圖。') : T('No listings in this part of the map. Move the map to find some.', '地圖這個範圍內沒有盤，請移動地圖。')}</p>` : '');
+  if (focusedListing) el.querySelector(`button[data-l="${focusedListing}"]`)?.focus({preventScroll:true});
 }
 // called while the camera moves; redraws the list when the view has really changed
 function vlTick(c, moving){
@@ -1432,19 +1434,23 @@ function portalLinks(){
   }
   const houseScope = T(...HOUSE730_REGIONS[houseRegion]);
   const houseRoute = houseRegion ? `hk0${houseRegion}t1/` : 't1/';
-  return `<fieldset class="portal-links">
-    <legend>${mode === 'rent' ? T('Residential rentals','住宅租盤') : T('Residential sales','住宅售盤')}</legend>
+  return `<section class="portal-links" aria-label="${T('Property portals', '地產網站')}">
+    <b>${mode === 'rent' ? T('More rentals on property portals','到地產網站查看更多租盤') : T('More homes for sale on property portals','到地產網站查看更多售盤')}</b>
     <div><a href="https://www.28hse.com/en/${mode}/apartment${route}" target="_blank" rel="noopener noreferrer">28Hse · ${label}</a>
     <a href="https://www.house730.com/en-us/${mode}/${houseRoute}" target="_blank" rel="noopener noreferrer">House730 · ${houseScope}</a></div>
-  </fieldset>`;
+  </section>`;
 }
 function renderHome(){
   if (S.area) return renderArea();
-  const total = BUILDINGS.reduce((s, b) => s + vis(b).length, 0), nb = BUILDINGS.length.toLocaleString();
-  $('#side').innerHTML = `<h1>${aHead(AREA)}</h1>
-  <p class="sub">${T(`${nb} buildings ${AREA.blurb} · ${forTxt(total.toLocaleString())}. Source and date on each listing.`, `共 ${nb} 幢大廈，${AREA.blurbZh || ''} · ${forTxt(total.toLocaleString())}。來源及日期見各盤源。`)}${ADDR.length ? locLine() : ''}</p>
-  <div class="dhead" style="margin-top:4px"><b>${T('Areas', '地區')}</b><span>${T('Tap an area to see its listings', '按一下查看區內盤源')}</span></div>
-  <div class="achips">${AREAS.map(a => `<button class="chip" data-a="${a.id}" aria-pressed="${S.portalArea === a.id}">${isZh() ? zh(a.zh) : a.name}</button>`).join('')}</div>
+  const area = S.portalArea ? area_(S.portalArea) : null;
+  const total = LISTED_BUILDINGS.reduce((n, b) => n + (!area || b.area === area.id ? b.listings.filter(l => l.mode === S.mode).length : 0), 0);
+  $('#side').innerHTML = `<h1>${aHead(area || AREA)}</h1>
+  <p class="sub inventory-summary">${T(`${forTxt(total.toLocaleString())} on Find Flat`, `搵樓通有 ${forTxt(total.toLocaleString())}`)}</p>
+  <label class="district-picker">${T('Explore an area', '瀏覽地區')}
+    <select data-explore><option value="">${T('All areas', '所有地區')}</option>
+      ${AREAS.map(a => `<option value="${a.id}"${S.portalArea === a.id ? ' selected' : ''}>${isZh() ? zh(a.zh) : a.name}</option>`).join('')}
+    </select>
+  </label>
   ${portalLinks()}
   <div class="fsum" id="fsum">${fsumInner()}</div>
   <div id="vlist"></div>`;
@@ -1551,9 +1557,19 @@ const sideClick = e => {
   const ec = e.target.closest('.ecard, .brow'); if (ec) return selectBuilding(ec.dataset.b);
   const ch = e.target.closest('[data-d]'); if (ch) return selectDistrict(ch.dataset.d);
   const sh = e.target.closest('[data-show]'); if (sh) return selectListing(+sh.dataset.show, true);
-  const uc = e.target.closest('.ucard'); if (uc) return selectListing(+uc.dataset.l, true);
+  const uc = e.target.closest('.ucard');
+  if (uc && !e.target.closest('a')) {
+    selectListing(+uc.dataset.l, true);
+    if (e.detail === 0) document.querySelector(`.vc[data-l="${uc.dataset.l}"]`)?.focus({preventScroll:true});
+  }
 };
 $('#side').addEventListener('click', sideClick);
+$('#side').addEventListener('change', e => {
+  if (!e.target.matches('[data-explore]')) return;
+  if (e.target.value) selectArea(e.target.value);
+  else goOverview();
+  $('#side [data-explore]')?.focus({preventScroll:true});
+});
 $('#qdrop').addEventListener('click', e => {
   const pr = e.target.closest('[data-pl]');
   if (pr){ const x = PL.list[+pr.dataset.pl]; if (x){ if (V2.on) cam({center:{lat:x.lat, lng:x.lng, altitude:30}, range:450}, 1600); else cam({center:{lat:x.lat, lng:x.lng, altitude:30}, range:650, tilt:55, heading:0}, 1800); S.q = ''; $('#q').value = ''; renderResults(); } return; }
@@ -1577,11 +1593,9 @@ const fChange = e => {
 ['#side', '#fchips'].forEach(q => { $(q).addEventListener('click', fClick); $(q).addEventListener('change', fChange); });
 document.addEventListener('click', e => { if (!e.composedPath().includes($('#fstrip'))){ if (F.open){ F.open = null; refreshFbar(); } $('#qdrop').classList.remove('on'); } });
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.tab').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); });
   S.mode = t.dataset.mode; F.pmin = F.pmax = null; if (F.open === 'price') F.open = null; FV++; VL.n = 30; S.sel = null; exitView(false); renderSide(); drawMarkers();
 });
-$('#cityBtn').onclick = e => { e.stopPropagation(); $('#cityMenu').classList.toggle('open'); };
-document.addEventListener('click', () => $('#cityMenu').classList.remove('open'));
 
 /* ---------- geometry helpers ---------- */
 function offset(lat, lng, metres, heading){
@@ -2145,6 +2159,7 @@ async function ensureG(){
     V2.g.addListener('click', e => { if (e && e.latLng) pickListedBuilding(e.latLng.lat(), e.latLng.lng()); });
     el.addEventListener('pointerdown', () => { V2.tw++; }, {passive:true});   // touching the map stops any fly-to in progress
     V2.g.addListener('tilesloaded', () => { V2.gloaded = true; });
+    V2.g.addListener('idle', moved2D);
     window.gm_authFailure = () => { V2.gfail = true; if (V2.on && V2.eng === 'g') useEngine('l'); };
     return true;
   } catch (e) { console.warn('Google 2D map unavailable', e); V2.gfail = true; document.body.classList.remove('eg'); return false; }
@@ -2196,9 +2211,10 @@ function ensure2D(){
   const m = V2.map = L.map('map2d', {zoomControl:false, attributionControl:false, zoomSnap:.25, minZoom:10, maxZoom:20, fadeAnimation:false});
   const base = padTiles(L.tileLayer(TILE_BASE + 'basemap/WGS84/{z}/{x}/{y}.png', Object.assign({zIndex:1}, TILE_OPT)));
   base.on('tileload', () => { V2.ok++; });
-  base.on('tileerror', () => { if (++V2.err === 6 && !V2.ok) msg(T('<b>The street map tiles didn\'t load.</b> The Lands Department map service may be busy. Try again in a moment, or switch back to 3D.', '<b>街道地圖未能載入。</b>地政總署的地圖服務可能繁忙，請稍後再試，或切換回 3D。')); });
+  base.on('tileerror', () => { if (++V2.err === 6 && !V2.ok) msg(T('<b>The street map tiles didn\'t load.</b> The Lands Department map service may be busy. You can still browse listings.', '<b>街道地圖未能載入。</b>地政總署的地圖服務可能繁忙，你仍可瀏覽盤源。')); });
   base.addTo(m); V2.lab = labelLayer().addTo(m);
   m.on('click', e => pickListedBuilding(e.latlng.lat, e.latlng.lng));
+  m.on('moveend', moved2D);
   try { new ResizeObserver(() => { if (V2.map) V2.map.invalidateSize(); }).observe($('#mapwrap')); } catch (e) {}
   return true;
 }
@@ -2241,7 +2257,31 @@ function draw2dSchools(){
   });
   renderSchList();
 }
-async function set2D(on){
+async function openStreetMap(){
+  document.body.classList.add('flat-only');
+  setLoading(false);
+  try {
+    await set2D(true, true);
+  } catch (e) {
+    console.error(e);
+    msg(T('The street map is unavailable. You can still browse listings.', '街道地圖暫時未能顯示，仍可瀏覽盤源。'));
+  }
+}
+function supports3D(){
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch (e) { return false; }
+}
+function moved2D(){
+  if (!V2.on || !V2.eng) return;
+  renderInView();
+  drawBuildingMarkers(updateScale());
+  drawSchools();
+}
+async function set2D(on, streetOnly = false){
   if (on === V2.on || V2.busy) return;
   if (on){
     V2.busy = true;
@@ -2249,12 +2289,12 @@ async function set2D(on){
       const c = camNow() || {lat:AREA.lat, lng:AREA.lng, range:OVERVIEW.range};
       try { V2.prev = {tilt:+map3d.tilt || 55, heading:camHeading()}; } catch (e) { V2.prev = {tilt:55, heading:0}; }
       document.body.classList.add('v2d');   // the map div must be visible before a map is built in it
-      let eng = (await ensureG()) ? 'g' : null;
+      let eng = !streetOnly && await ensureG() ? 'g' : null;
       if (!eng && ensure2D()) eng = 'l';
       if (!eng){ document.body.classList.remove('v2d'); return msg(T('The 2D map could not start on this device.', '這部裝置未能啟動 2D 地圖。')); }
       V2.on = true; V2.eng = null; V2.start = c; useEngine(eng); $('#mapmsg').classList.remove('on');
       if (eng === 'g' && !V2.gloaded) setTimeout(() => { if (V2.on && V2.eng === 'g' && !V2.gloaded){ V2.gfail = true; useEngine('l'); } }, 15000);   // Google never drew a tile, so use the Lands Department map instead
-      setCompass(0);
+      setCompass(0); setLoading(false); renderInView();
     } finally { V2.busy = false; }
   } else {
     const c = camNow() || {lat:AREA.lat, lng:AREA.lng, range:OVERVIEW.range}, p = V2.prev || {tilt:55, heading:0};
@@ -2300,9 +2340,9 @@ $('#compass').onclick = () => {
 /* ---------- start ---------- */
 document.querySelectorAll('#lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 applyStatic();
-if (SCH.items.length) setSchools(true); else renderSide();
+renderSide();
 fitLegend();
-window.gm_authFailure = () => msg(T('<b>Google rejected the API key.</b> Check that the key is valid and that the Maps JavaScript API is allowed for it.', '<b>Google 拒絕了這個 API 金鑰。</b>請確認金鑰有效，並已允許使用 Maps JavaScript API。'));
+window.gm_authFailure = () => { V2.gfail = true; if (!V2.on) openStreetMap(); };
 
 const CACHE_KEY = 'lotline-meifoo-pos-v1';
 const MFC = {lat:22.3373, lng:114.1398};
@@ -2355,13 +2395,12 @@ function matchAddresses(){
 }
 
 async function init(){
+  if (!supports3D()) return openStreetMap();
   try {
     G = await GOV.load(); MESH = G.AltitudeMode.RELATIVE_TO_MESH;
     map3d = new G.Map3DElement(overviewCam());
     $('#map').innerHTML = ''; $('#map').append(map3d.el); await map3d.start();
-    if (!map3d.tilesOk && !window.__govNoFallback){
-      setTimeout(async () => { try { await set2D(true); } catch (e) {} msg(map3d.tileErr === 'no key' ? T('<b>The 3D data needs a free key from the Lands Department.</b> Showing the flat map for now.', '<b>3D 資料需要地政總署的免費金鑰。</b>暫時顯示平面地圖。') : T('<b>The Lands Department 3D data did not load.</b> Showing the flat map for now.', '<b>地政總署的 3D 資料未能載入。</b>暫時顯示平面地圖。')); }, 300);
-    }
+    if (!map3d.tilesOk && !window.__govNoFallback) return openStreetMap();
     map3d.addEventListener('gmp-click', e => {
       const p = e.position; if (!p) return;
       const pt = {lat:typeof p.lat === 'function' ? p.lat() : p.lat, lng:typeof p.lng === 'function' ? p.lng() : p.lng};
@@ -2377,8 +2416,7 @@ async function init(){
     if (S.b) cam(buildingCam(bld(S.b)), 800);
   } catch (e) {
     console.error(e);
-    $('#loading').textContent = ''; setLoading(false);
-    msg(`<b>${T('The 3D map couldn\'t load.', '3D 地圖未能載入。')}</b> ${String(e && e.message || e).replace(/</g, '&lt;')}<br><span style="color:#56646A">${T('The listings panel still works. 3D needs a recent Chrome, Edge or Safari with WebGL turned on.', '盤源清單仍可使用。3D 地圖需要較新的 Chrome、Edge 或 Safari，並已開啟 WebGL。')}</span>`);
+    await openStreetMap();
   }
 }
 window.__lotlineInit = init;
