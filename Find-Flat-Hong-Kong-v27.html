@@ -1381,13 +1381,13 @@ const dName = d => isZh() ? zh(d.zh) : `${d.name} ${d.zh}`;
 const chipTxt = d => T(PH_ZH[d.id] ? (d.id === 'MFU' ? 'Unmatched' : 'Ph ' + d.id.slice(1)) : 'Others', PH_ZH[d.id] || '其他');
 const locLine = () => `<br><span id="locProg">${LOC.done ? T(`${LOC.matched} of ${ADDR.length} Mei Foo Sun Chuen addresses matched to a block.`, `已將 ${LOC.matched} 個美孚新邨地址（共 ${ADDR.length} 個）配對到樓座。`) : T('Matching Mei Foo Sun Chuen addresses to blocks…', '正在配對美孚新邨地址…')}</span>`;
 function brow(b){ const v = vis(b), a = avgPsf(b), tw = !b.named && b.kind !== 'mfsc' ? towerTxt(b) : '';
-  return `<div class="brow" data-b="${b.id}"><i style="background:${heat(a)}"></i><div><b>${bTitle(b)}</b><span>${fTxt(b)} · ${hTxt(b)}${kindTxt(b) ? ' · ' + kindTxt(b) : ''}${tw ? ' · ' + tw : ''}</span></div><em>${psfTxt(a)}</em><strong>${v.length}</strong></div>`; }
+  return `<div class="brow" data-b="${b.id}"><i style="background:${heat(a)}"></i><div><b>${bTitle(b)}</b><span>${fTxt(b)} · ${hTxt(b)}${kindTxt(b) ? ' · ' + kindTxt(b) : ''}${tw ? ' · ' + tw : ''}</span></div><em>${a ? psfTxt(a) : "–"}</em><strong>${v.length}</strong></div>`; }
 const groupAvg = bs => { const a = bs.map(avgPsf).filter(x => x > 0); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0; };
 function renderHome(){
   if (S.area) return renderArea();
   const total = BUILDINGS.reduce((s, b) => s + vis(b).length, 0), nb = BUILDINGS.length.toLocaleString();
   $('#side').innerHTML = `<h1>${aHead(AREA)}</h1>
-  <p class="sub">${T(`${nb} buildings ${AREA.blurb} · ${forTxt(total.toLocaleString())} · every building has listings. Outlines and heights from the Lands Department.`, `共 ${nb} 幢大廈，${AREA.blurbZh || ''} · ${forTxt(total.toLocaleString())} · 每幢大廈都有盤。樓宇輪廓及高度來自地政總署。`)}${ADDR.length ? locLine() : ''}</p>
+  <p class="sub">${T(`${nb} buildings ${AREA.blurb} · ${forTxt(total.toLocaleString())}. Selected listings checked 14 December 2026.`, `共 ${nb} 幢大廈，${AREA.blurbZh || ''} · ${forTxt(total.toLocaleString())}。部分盤源於 2026 年 12 月 14 日查閱。`)}${ADDR.length ? locLine() : ''}</p>
   <div class="dhead" style="margin-top:4px"><b>${T('Areas', '地區')}</b><span>${T('tap one to see every building', '按一下查看所有大廈')}</span></div>
   <div class="achips">${AREAS.map(a => `<button class="chip" data-a="${a.id}">${isZh() ? zh(a.zh) : a.name}</button>`).join('')}</div>
   <div class="fsum" id="fsum">${fsumInner()}</div>
