@@ -799,8 +799,7 @@ html body.full #fstrip{display:none}
 .badge.buy{background:#E3F1F1;color:var(--teal2)}
 .ucard .sp{font-size:12.5px;color:var(--ink2);margin-top:4px;line-height:1.45}
 .ucard .acts{display:flex;gap:6px;margin-top:8px}
-.ucard .acts button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.ucard .acts button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ucard .acts a{display:inline-block;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 #mapwrap{position:relative;min-height:0;background:#cfd8dc}
 #map{position:absolute;inset:0}
 #map gmp-map-3d{width:100%;height:100%;display:block}
@@ -871,16 +870,11 @@ body.nolegend #legTab{margin-left:0;border-radius:0 10px 10px 0}
 #btnGuide svg{width:24px;height:24px}
 #unitpop{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(330px,calc(100% - 24px));z-index:9;display:none;background:#fff;border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.35);padding:12px 14px 12px}
 #unitpop.on{display:block}
-.ucard.vc{display:grid;grid-template-columns:118px minmax(0,1fr);gap:11px;padding:8px;align-items:stretch}
-.ucard.vc .vph{width:118px;height:100%;min-height:96px;object-fit:cover;border-radius:9px;background:#EEF2F1;display:block}
+.ucard.vc{display:block;padding:12px}
 .ucard.vc .vx{min-width:0;display:flex;flex-direction:column;justify-content:center}
 .ucard.vc .vb{font-size:12.5px;font-weight:700;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ucard.vc.hl:not(.sel){border-color:#9FC9CD}
-#unitpop .gal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:2px -2px 4px;padding:0 2px;-webkit-overflow-scrolling:touch}
-#unitpop .gal img{flex:0 0 100%;width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:11px;scroll-snap-align:start;background:#EEF2F1}
-#unitpop .galn{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink2);margin-bottom:8px}
-#unitpop .brw{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
-#unitpop .brw img{width:64px;height:48px;object-fit:cover;border-radius:7px}
+#unitpop .brw{padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
 #unitpop .brw b{display:block;font-size:15px}
 #unitpop .brw span{font-size:12px;color:var(--ink2)}
 #unitpop .brm{font-size:12px;color:var(--ink2);padding-top:6px;border-top:1px solid var(--line)}
@@ -993,6 +987,7 @@ body.v2d #attr2d{display:block}
 </main>
 <div id="guide" role="dialog" aria-modal="true"><div class="gp" id="gpanel"></div></div>
 
+<script src="../property-listings.js"></script>
 <script>
 /* ---------- data ---------- */
 const AREA = {name:'Tin Hau', zh:'天后', lat:22.2845, lng:114.1925, blurb:'from Causeway Bay to North Point', blurbZh:'由銅鑼灣至北角'};
@@ -1012,23 +1007,21 @@ const VIEWS = {
   FH:[['Harbour view','海景',10,1.07],['Hill view','山景',180,1.0],['City view','城市景',270,.98],['Inner view','內景',90,.96]],
   NP:[['Harbour view','海景',15,1.07],['Hill view','山景',190,1.0],['City view','城市景',100,.98],['Inner view','內景',280,.96]]};
 const AREA_PSF = {CWB:17200, TAIH:18400, TH:16400, FH:14800, NP:14300}, IND_PSF = 9000, COM_PSF = 13500;
-const AGENTS = [['Carmen Leung','Causeway Bay Property'],['Patrick So','Tai Hang Homes'],['Vivian Kwan','Tin Hau Realty'],['Alan Mak','Island East Homes'],['Fiona Cheng','North Point Estates'],['Raymond Yip','Harbourline Realty']];
-const AGENT_BY = {CWB:[0, 5], TAIH:[1, 2], TH:[2, 5], FH:[3, 4], NP:[4, 3]}, IND_AGENTS = [5];
 const ADDR = [];
 
 const W = (typeof WIDE !== 'undefined' && WIDE) || {};
 const area_ = id => AREAS.find(a => a.id === id);
 /* ---------- language: Traditional (default), Simplified, English ---------- */
 const SCM = {"並":"并","亞":"亚","佈":"布","來":"来","個":"个","倫":"伦","偉":"伟","傑":"杰","備":"备","傳":"传","僅":"仅","僑":"侨","價":"价","億":"亿","優":"优","儲":"储","儷":"俪","兒":"儿","內":"内","兩":"两","凱":"凯","別":"别","則":"则","剛":"刚","創":"创","劉":"刘","劍":"剑","動":"动","務":"务","勝":"胜","勞":"劳","勵":"励","匯":"汇","區":"区","協":"协","參":"参","吳":"吴","呂":"吕","員":"员","啓":"启","啟":"启","單":"单","嗇":"啬","嚴":"严","國":"国","圍":"围","園":"园","圓":"圆","圖":"图","團":"团","堅":"坚","堯":"尧","報":"报","場":"场","壘":"垒","壩":"坝","壽":"寿","夢":"梦","奧":"奥","娛":"娱","婦":"妇","嫺":"娴","嫻":"娴","孫":"孙","學":"学","宮":"宫","實":"实","寧":"宁","寫":"写","寬":"宽","寶":"宝","將":"将","專":"专","尋":"寻","對":"对","導":"导","屆":"届","層":"层","屬":"属","岡":"冈","峯":"峰","島":"岛","崗":"岗","崙":"仑","嶺":"岭","巒":"峦","師":"师","幹":"干","廈":"厦","廚":"厨","廠":"厂","廣":"广","廬":"庐","廳":"厅","張":"张","強":"强","後":"后","徑":"径","復":"复","恆":"恒","悅":"悦","愛":"爱","愷":"恺","慶":"庆","憲":"宪","懷":"怀","戀":"恋","揚":"扬","換":"换","搵":"揾","攏":"拢","數":"数","於":"于","昇":"升","時":"时","暉":"晖","暢":"畅","暫":"暂","曉":"晓","書":"书","會":"会","東":"东","條":"条","棟":"栋","楊":"杨","楓":"枫","業":"业","榮":"荣","構":"构","樂":"乐","樑":"梁","樓":"楼","標":"标","樣":"样","樹":"树","橋":"桥","機":"机","檔":"档","權":"权","欽":"钦","歐":"欧","歡":"欢","歷":"历","氣":"气","沒":"没","湯":"汤","溫":"温","滙":"汇","滬":"沪","滾":"滚","滿":"满","漢":"汉","漣":"涟","潔":"洁","潤":"润","澤":"泽","濃":"浓","濟":"济","濤":"涛","濱":"滨","瀏":"浏","瀝":"沥","瀾":"澜","灣":"湾","為":"为","烏":"乌","無":"无","熾":"炽","營":"营","燦":"灿","爾":"尔","牽":"牵","獅":"狮","獨":"独","獻":"献","現":"现","瑤":"瑶","瑪":"玛","璣":"玑","環":"环","瓊":"琼","畫":"画","當":"当","療":"疗","發":"发","盤":"盘","盧":"卢","眾":"众","硤":"硖","確":"确","礦":"矿","祿":"禄","禮":"礼","稱":"称","穌":"稣","積":"积","窩":"窝","節":"节","範":"范","築":"筑","篩":"筛","籬":"篱","糧":"粮","紀":"纪","約":"约","紅":"红","納":"纳","紐":"纽","純":"纯","紗":"纱","紡":"纺","紹":"绍","組":"组","結":"结","絕":"绝","綉":"绣","經":"经","綠":"绿","維":"维","網":"网","綺":"绮","線":"线","練":"练","緻":"致","縉":"缙","縮":"缩","總":"总","織":"织","繞":"绕","繩":"绳","繼":"继","纓":"缨","羅":"罗","羣":"群","義":"义","習":"习","翹":"翘","聖":"圣","聯":"联","聲":"声","職":"职","聾":"聋","脫":"脱","腦":"脑","臨":"临","臺":"台","與":"与","興":"兴","舊":"旧","荊":"荆","莊":"庄","華":"华","菴":"庵","萊":"莱","萬":"万","葉":"叶","葦":"苇","蓮":"莲","蔣":"蒋","蔭":"荫","蕭":"萧","薈":"荟","藍":"蓝","藝":"艺","蘇":"苏","蘭":"兰","處":"处","虛":"虚","號":"号","螢":"萤","術":"术","衛":"卫","裝":"装","視":"视","親":"亲","覺":"觉","覽":"览","觀":"观","計":"计","訓":"训","託":"托","記":"记","設":"设","許":"许","評":"评","詠":"咏","試":"试","詩":"诗","話":"话","該":"该","認":"认","誕":"诞","語":"语","誠":"诚","誼":"谊","調":"调","請":"请","諸":"诸","諾":"诺","謀":"谋","謝":"谢","譚":"谭","譜":"谱","議":"议","護":"护","譽":"誉","豐":"丰","貝":"贝","貞":"贞","財":"财","貢":"贡","貴":"贵","買":"买","貼":"贴","貿":"贸","資":"资","賓":"宾","賜":"赐","賞":"赏","賢":"贤","質":"质","賽":"赛","贊":"赞","趙":"赵","車":"车","軍":"军","軒":"轩","較":"较","載":"载","輔":"辅","輝":"辉","輪":"轮","轉":"转","辦":"办","農":"农","這":"这","連":"连","週":"周","進":"进","運":"运","過":"过","達":"达","遠":"远","適":"适","選":"选","邁":"迈","邊":"边","鄉":"乡","鄒":"邹","鄧":"邓","鄭":"郑","鄰":"邻","鄺":"邝","醫":"医","釋":"释","釗":"钊","針":"针","鈕":"钮","鈞":"钧","鈴":"铃","鉅":"巨","銀":"银","銅":"铜","銘":"铭","錢":"钱","錦":"锦","錫":"锡","錶":"表","鍵":"键","鍾":"钟","鎖":"锁","鎮":"镇","鏐":"镠","鏡":"镜","鐘":"钟","鐸":"铎","鑰":"钥","鑼":"锣","鑽":"钻","鑾":"銮","長":"长","門":"门","閉":"闭","開":"开","間":"间","閣":"阁","閩":"闽","關":"关","陞":"升","陳":"陈","陸":"陆","陽":"阳","際":"际","隨":"随","隱":"隐","隻":"只","雋":"隽","離":"离","雲":"云","電":"电","靄":"霭","靈":"灵","靚":"靓","韋":"韦","韞":"韫","韻":"韵","頁":"页","順":"顺","頌":"颂","預":"预","頓":"顿","領":"领","頭":"头","頴":"颕","顏":"颜","類":"类","顧":"顾","顯":"显","風":"风","飛":"飞","養":"养","餘":"余","館":"馆","馬":"马","馮":"冯","馳":"驰","駒":"驹","駱":"骆","駿":"骏","騰":"腾","騶":"驺","驤":"骧","驥":"骥","體":"体","魚":"鱼","鮑":"鲍","鮮":"鲜","鯉":"鲤","鰂":"鲗","鳳":"凤","鳴":"鸣","鴨":"鸭","鴻":"鸿","鵝":"鹅","鶴":"鹤","麗":"丽","麥":"麦","黃":"黄","點":"点","齊":"齐","齋":"斋","龍":"龙","龐":"庞"};
-const NOTES = {"en": "Demo only. Building outlines, names, storeys and heights are from the Lands Department building data. Every listing, price and agent is invented.", "tc": "僅為示範。樓宇輪廓、名稱、層數及高度來自地政總署的建築物資料。所有盤源、價錢及經紀均為虛構。"};
-const TITLES = {"en": "Find Flat · Tin Hau demo", "tc": "搵樓通 Find Flat · 天后示範版"};
+const NOTES = {en:'Selected listings from Centaline, checked 14 December 2026. See the original advert for photographs, current price and availability. Building geometry is from the Lands Department.', tc:'部分盤源來自中原地產，於 2026 年 12 月 14 日查閱。相片、最新叫價及放盤狀態請查閱原始廣告。樓宇資料來自地政總署。'};
+const TITLES = {"en": "Find Flat · Tin Hau", "tc": "搵樓通 Find Flat · 天后"};
 let LANG = 'tc'; try { const v = localStorage.getItem('fmh-lang'); if (v === 'tc' || v === 'sc' || v === 'en') LANG = v; } catch (e) {}
 const SCMAP = SCM;
 const toSC = s => s ? String(s).replace(/[㐀-鿿豈-﫿]/g, c => SCMAP[c] || c) : '';
 const isZh = () => LANG !== 'en';
 const zh = s => LANG === 'sc' ? toSC(s) : s;
 const T = (en, tc) => LANG === 'en' ? en : zh(tc);
-const UI = {buy:['Buy', '買樓'], rent:['Rent', '租樓'], hk:['Hong Kong', '香港'], live:['Live demo', '示範版'], sg:['Singapore', '新加坡'], dx:['Dubai', '杜拜'], sy:['Sydney', '悉尼'], ny:['New York', '紐約'],
+const UI = {buy:['Buy', '買樓'], rent:['Rent', '租樓'], hk:['Hong Kong', '香港'], live:['Listings snapshot', '盤源快照'], sg:['Singapore', '新加坡'], dx:['Dubai', '杜拜'], sy:['Sydney', '悉尼'], ny:['New York', '紐約'],
   soon:['Soon', '即將推出'], signin:['Sign in', '登入'], loading:['Loading map…', '載入地圖中…'], overview:['Overview', '總覽'], schools:['Schools', '學校'], ctrl:['Ctrl-drag ⇄', 'Ctrl 拖曳 ⇄'],
   backtower:['Back to tower', '返回大廈'], pinload:['Loading map and pins…', '載入地圖及標記中…']};
 const UIT = {btnSchools:['Show or hide schools', '顯示或隱藏學校'], btnCtrl:['Flip which way Ctrl + drag turns the view', '反轉 Ctrl + 拖曳的旋轉方向'], btnLoc:['My location', '我的位置'], btnGuide:['How to use the map', '地圖操作指南']};
@@ -1054,7 +1047,6 @@ function setLang(l){
   applyStatic(); renderSide(); drawSchLegend();
   if (V2.map && V2.lab){ try { V2.lab.remove(); V2.lab = labelLayer().addTo(V2.map); } catch (e) {} }
   sync2D();
-  if (S.viewing) setViewbar(byId(S.viewing));
   if (map3d && PINS.ready){ drawStations(); drawBuildingMarkers(true); drawMarkers(); drawSchools(); }
   $('#mapmsg').classList.remove('on');
   if ($('#guide').classList.contains('on')) $('#gpanel').innerHTML = guideHTML();
@@ -1092,12 +1084,8 @@ const BUILDINGS = RAW.map((r, i) => {
   return b;
 });
 const BMAP = new Map(BUILDINGS.map(b => [b.id, b]));
-const FLATSZ = [[1050,1500],[850,1150],[700,950],[560,800]];
 const dist_ = id => DISTRICTS.find(d => d.id === id);
 
-let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const pick = a => a[Math.floor(rnd() * a.length)];
-const between = (a, b) => a + rnd() * (b - a);
 
 function floorLabels(n, start, skip){ const out = []; let x = start || 1; while (out.length < n){ const s = String(x); const bad = skip === 'none' ? false : skip === 'all4' ? (s.includes('4') || x === 13) : (s.endsWith('4') || x === 13); if (!bad) out.push(x); x++; } return out; }
 const ZONES = {low:['Low floor','低層',0,1/3], mid:['Middle floor','中層',1/3,2/3], high:['High floor','高層',2/3,1]};
@@ -1170,27 +1158,27 @@ function wallPoint(b, heading, extra){
   return toLL([c[0] + dir[0] * (tMax + (extra || 0)), c[1] + dir[1] * (tMax + (extra || 0))]);
 }
 
-let LID = 0;
+const buildingsByName = new Map();
 BUILDINGS.forEach(b => {
   b.pod = b.podReal;
   b.labels = floorLabels(b.floors, b.start, b.skip);
-  b.fh = b.fhReal;     // metres per floor, from the real building height
+  b.fh = b.fhReal;
   b.listings = [];
-  const flats = VIEWS[b.area].map((v, i) => ({f:'ABCD'[i], view:v[0], zh:v[1], hd:v[2], prem:v[3], sz:[Math.round(FLATSZ[i][0] * (b.sz[0] + b.sz[1]) / 2), Math.round(FLATSZ[i][1] * b.sz[1])]}));
-  const n = 2 + Math.floor(rnd() * 4);
-  for (let i = 0; i < n; i++){
-    const fl = pick(flats), idx = Math.floor(between(1, b.floors - 1));
-    const mode = i === 0 ? 'buy' : i === 1 ? 'rent' : rnd() < .6 ? 'buy' : 'rent';
-    const zoneOnly = rnd() < .35;
-    const zone = idx < b.floors / 3 ? 'low' : idx < b.floors * 2 / 3 ? 'mid' : 'high';
-    const size = b.kind === 'ind' ? Math.round(between(900, 4200) / 10) * 10 : b.kind === 'com' ? Math.round(between(600, 2600) / 10) * 10 : Math.round(between(fl.sz[0], fl.sz[1]) / 5) * 5;
-    const beds = b.kind === 'ind' || b.kind === 'com' ? 0 : size < 480 ? 1 : size < 720 ? 2 : size < 1150 ? 3 : 4;
-    const mult = (1 + 0.006 * idx) * fl.prem * between(.95, 1.05);
-    const psf = Math.round(b.base * mult / 10) * 10;
-    const price = mode === 'buy' ? Math.round(psf * size / 1e4) / 100 : Math.round(psf / (b.kind === 'ind' ? 430 : b.kind === 'com' ? 360 : 370) * size / 500) * 500;
-    const ag = AGENTS[pick(b.kind === 'ind' ? IND_AGENTS : AGENT_BY[b.area])];
-    b.listings.push({id:++LID, b:b.id, mode, flat:fl.f, view:fl.view, viewZh:fl.zh, hd:fl.hd, idx, label:b.labels[idx], zoneOnly, zone, size, beds, baths:beds > 2 ? beds - 1 : 1, psf, price, agent:ag[0], agency:ag[1], days:1 + Math.floor(rnd() * 40)});
+  if (b.named && b.kind === 'res') {
+    buildingsByName.set(b.name, buildingsByName.has(b.name) ? null : b);
   }
+});
+(typeof PROPERTY_LISTINGS === 'undefined' ? [] : PROPERTY_LISTINGS).forEach((entry, index) => {
+  const b = buildingsByName.get(entry.building);
+  if (!b) return; // unavailable in this regional map, or the name is ambiguous
+  b.listings.push({
+    ...entry,
+    id:index + 1,
+    b:b.id,
+    zoneOnly:Boolean(entry.zone),
+    price:entry.mode === 'buy' ? entry.price / 1e6 : entry.price,
+    psf:Math.round(entry.price / entry.size)
+  });
 });
 const LMAP = new Map(); BUILDINGS.forEach(b => b.listings.forEach(l => LMAP.set(l.id, l)));
 const byId = id => LMAP.get(id);
@@ -1242,7 +1230,7 @@ const VGN = {sea:['Sea / harbour', '海景'], hill:['Hill', '山景'], park:['Pa
 const KN = {res:['Residential', '住宅'], ind:['Industrial', '工業大廈'], com:['Commercial', '商業大廈']};
 const PRICES = {buy:[3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50], rent:[8000, 10000, 15000, 20000, 30000, 40000, 60000, 80000]};
 const SIZES = [300, 400, 500, 600, 800, 1000, 1500, 2000, 3000];
-const lzone = l => { if (l.zoneOnly) return l.zone; const f = (l.idx + .5) / bld(l.b).floors; return f < 1 / 3 ? 'low' : f < 2 / 3 ? 'mid' : 'high'; };
+const lzone = l => l.zone;
 const lkind = l => { const k = bld(l.b).kind; return k === 'mfsc' ? 'res' : k; };
 function passF(l){
   if (F.pmin != null && l.price < F.pmin) return false;
@@ -1251,11 +1239,10 @@ function passF(l){
   if (F.smax != null && l.size > F.smax) return false;
   if (F.beds.size && !F.beds.has(Math.min(4, l.beds))) return false;
   if (F.zone.size && !F.zone.has(lzone(l))) return false;
-  if (F.view.size && !F.view.has(VG[l.view] || 'oth')) return false;
   if (F.kind.size && !F.kind.has(lkind(l))) return false;
   return true;
 }
-const fOn = () => F.pmin != null || F.pmax != null || F.smin != null || F.smax != null || F.beds.size > 0 || F.zone.size > 0 || F.view.size > 0 || F.kind.size > 0;
+const fOn = () => F.pmin != null || F.pmax != null || F.smin != null || F.smax != null || F.beds.size > 0 || F.zone.size > 0 || F.kind.size > 0;
 // listings that pass the buy/rent tab and the filters, cached until either changes
 const vis = b => { if (b._vk === FV) return b._v; b._vk = FV; return b._v = b.listings.filter(l => l.mode === S.mode && passF(l)); };
 const pM = v => v.toFixed(v < 10 ? 2 : 1);
@@ -1263,18 +1250,19 @@ const wan = m => m >= 100 ? (m / 100).toFixed(2).replace(/\.?0+$/, '') + '億' :
 const fmtPrice = l => l.mode === 'buy' ? (isZh() ? `HK$${zh(wan(l.price))}` : `HK$${pM(l.price)}M`) : `HK$${l.price.toLocaleString()}<small> ${T('/mo', '/月')}</small>`;
 const fmtShort = l => l.mode === 'buy' ? (isZh() ? `$${zh(wan(l.price))}` : `$${pM(l.price)}M`) : (isZh() ? `$${l.price.toLocaleString()}/月` : `$${Math.round(l.price / 1000)}k/mo`);
 const fTxt = b => `${b.fEst ? '~' : ''}${b.floors} ${T('floors', '層')}`, hTxt = b => `${b.hEst ? '~' : ''}${b.height} ${T('m', '米')}`, estNote = b => (b.fEst || b.hEst) ? `<span class="badge zone">${b.fEst ? T('Floors est.', '層數為估算') : T('Height est.', '高度為估算')}</span>` : '';
-const flatTxt = l => T('Flat ' + l.flat, l.flat + '室');
+const flatTxt = l => l.flat ? T('Flat ' + l.flat, l.flat + '室') : '';
+const listingPosition = l => [floorText(l), flatTxt(l)].filter(Boolean).join(' · ');
+const listingSource = l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${T('Listing and photos at Centaline', '到中原地產查看盤源及相片')}</a>`;
 const floorLab = lab => T(lab + '/F', lab + '樓');
 const zoneTxt = z => T(ZONES[z][0], ZONES[z][1]);
-const floorText = l => l.zoneOnly ? zoneTxt(l.zone) : floorLab(l.label);
-const viewTxt = l => T(l.view, l.viewZh);
+const floorText = l => l.zoneOnly ? zoneTxt(l.zone) : '';
 function zoneRange(b, z){ const [, , a, c] = ZONES[z]; return [Math.floor(b.floors * a), Math.max(Math.floor(b.floors * a), Math.ceil(b.floors * c) - 1)]; }
 // Floor lines and unit pins use one fixed height (the building's own ground level, in metres above sea level, plus the floor height), so every floor is level.
 // Measuring from Google's ground model made lines tilt wherever the ground under a tower slopes or steps (podiums, hillsides).
 const DZ = (() => { try { const v = parseFloat(new URLSearchParams(location.search).get('dz')); return isFinite(v) ? v : 0; } catch (e) { return 0; } })();
 const gAlt = b => (b && b.baseM != null ? b.baseM : 0) + DZ;
 const absMode = () => (G.AltitudeMode && G.AltitudeMode.ABSOLUTE) || null;
-function listingAlt(l){ const b = bld(l.b); const i = l.zoneOnly ? (zoneRange(b, l.zone)[0] + zoneRange(b, l.zone)[1]) / 2 : l.idx; return b.pod + (i + .5) * b.fh; }
+function listingAlt(l){ const b = bld(l.b); const i = l.zoneOnly ? (zoneRange(b, l.zone)[0] + zoneRange(b, l.zone)[1]) / 2 : -0.5; return b.pod + (i + .5) * b.fh; }
 
 /* ---------- filter bar and the list of what is in view ---------- */
 const KINDS_ON = [...new Set(BUILDINGS.map(b => b.kind === 'mfsc' ? 'res' : b.kind))].filter(k => KN[k]);
@@ -1309,9 +1297,9 @@ function fPanel(){
   if (k === 'kind') body = `<div class="fos">${KINDS_ON.map(z => tog('kind', z, T(KN[z][0], KN[z][1]), F.kind.has(z))).join('')}</div>`;
   return `<div class="fpanel">${body}<div class="ffoot"><button class="flink" data-fx="${k}">${T('Reset', '重設')}</button><button class="flink on" data-fp="${k}">${T('Done', '完成')}</button></div></div>`;
 }
-const SORTS = {near:['Nearest to map centre', '最近地圖中心'], plo:['Price, low to high', '價錢由低至高'], phi:['Price, high to low', '價錢由高至低'], sz:['Largest first', '面積由大至小'], psf:['Price per sq ft, low to high', '呎價由低至高'], nw:['Newest listing', '最新刊登']};
+const SORTS = {near:['Nearest to map centre', '最近地圖中心'], plo:['Price, low to high', '價錢由低至高'], phi:['Price, high to low', '價錢由高至低'], sz:['Largest first', '面積由大至小'], psf:['Price per sq ft, low to high', '呎價由低至高'], nw:['Recently updated', '最近更新']};
 function fbarInner(){
-  const chips = [['price', T('Price', '價錢')], ['size', T('Saleable area', '實用面積')], ['beds', T('Bedrooms', '房間')], ['zone', T('Floor', '樓層')], ['view', T('View', '景觀')]];
+  const chips = [['price', T('Price', '價錢')], ['size', T('Saleable area', '實用面積')], ['beds', T('Bedrooms', '房間')], ['zone', T('Floor', '樓層')]];
   if (KINDS_ON.length > 1) chips.push(['kind', T('Type', '類型')]);
   return `<div class="fbar">${chips.map(([k, lab]) => { const sm = fSum(k); return `<button class="fb${sm ? ' act' : ''}${F.open === k ? ' open' : ''}" data-fp="${k}">${sm || lab}</button>`; }).join('')}${fOn() ? `<button class="fb clr" data-fx="all">${T('Clear all', '清除全部')}</button>` : ''}</div>${fPanel()}`;
 }
@@ -1336,118 +1324,15 @@ const VL = {n:30}; let vlCam = null, vlT = 0;
 function inViewList(c){
   const R = Math.max(140, c.range * .75), out = [];
   BUILDINGS.forEach(b => { if (b.lat == null) return; const d = dist(c, b); if (d > R) return; const v = vis(b); for (let i = 0; i < v.length; i++) out.push({l:v[i], d}); });
-  const key = {near:o => o.d, plo:o => o.l.price, phi:o => -o.l.price, sz:o => -o.l.size, psf:o => o.l.mode === 'buy' ? o.l.psf : o.l.price / o.l.size, nw:o => o.l.days}[F.sort] || (o => o.d);
+  const key = {near:o => o.d, plo:o => o.l.price, phi:o => -o.l.price, sz:o => -o.l.size, psf:o => o.l.mode === 'buy' ? o.l.psf : o.l.price / o.l.size, nw:o => -Date.parse(o.l.updated)}[F.sort] || (o => o.d);
   out.forEach(o => o.k = key(o));
   return out.sort((x, y) => ((y.l.b === S.hl) - (x.l.b === S.hl)) || x.k - y.k || x.d - y.d);
 }
-/* ---------- sample room pictures ----------
-   Drawn in code (not photographs), so the page stays small and every listing can have its own set.
-   The same listing always gets the same pictures. */
-const ROOM_PAL = [
-  {wall:'#EDE6DB', wall2:'#E1D7C8', floor:'#C69B6D', floor2:'#B58A5B', sofa:'#7E8F8C', accent:'#D9A441', trim:'#FBF8F3', cab:'#F2EFE9', tile:'#E9EEF0'},
-  {wall:'#E4EBEE', wall2:'#D5E0E5', floor:'#B9A184', floor2:'#A98F70', sofa:'#B8793D', accent:'#3E7C8C', trim:'#FFFFFF', cab:'#E9E4DB', tile:'#EEF2F3'},
-  {wall:'#F1ECE4', wall2:'#E6DED2', floor:'#D1B48C', floor2:'#C2A47A', sofa:'#4F6B7A', accent:'#C8553D', trim:'#FFFFFF', cab:'#FAF8F4', tile:'#E4E9EA'},
-  {wall:'#E8E4EE', wall2:'#DAD4E3', floor:'#A9835C', floor2:'#98724C', sofa:'#9A8F84', accent:'#5B8C6E', trim:'#FDFCFF', cab:'#EFEBE6', tile:'#EAECEF'},
-  {wall:'#F0E9DF', wall2:'#E5DACB', floor:'#8E6B4A', floor2:'#7E5C3D', sofa:'#C7B8A3', accent:'#2F6FB0', trim:'#FFFFFF', cab:'#F5F1EA', tile:'#E9ECEC'},
-  {wall:'#E7EEE9', wall2:'#D8E3DB', floor:'#C9A57A', floor2:'#B99568', sofa:'#6E7F93', accent:'#E0A04A', trim:'#FFFFFF', cab:'#F3F0EA', tile:'#EDF1EF'}
-];
-const roomRng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-function roomWindow(R, x, y, w, h, p){
-  const n = 6 + Math.floor(R() * 4); let sk = '', cx = 0;
-  const day = [['#9CC7E6', '#E8F3FA'], ['#A9C9DE', '#F3EEE3'], ['#8FB6D6', '#EAF1F7']][Math.floor(R() * 3)];
-  for (let i = 0; i < n && cx < w; i++){ const bw = 10 + R() * 18, bh = 18 + R() * (h * .55); sk += `<rect x="${(x + 3 + cx).toFixed(1)}" y="${(y + h - 3 - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${i % 2 ? '#8CA4B8' : '#A3B8C8'}" opacity=".85"/>`; cx += bw + 1.5; }
-  const hill = R() < .6 ? `<path d="M${x + 3} ${y + h * .62} Q${x + w * .3} ${y + h * .38} ${x + w * .55} ${y + h * .58} T${x + w - 3} ${y + h * .5} V${y + h - 3} H${x + 3}Z" fill="#9FB8A6" opacity=".7"/>` : '';
-  return `<defs><linearGradient id="sk${x}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${day[0]}"/><stop offset="1" stop-color="${day[1]}"/></linearGradient></defs>
-  <rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="3" fill="${p.trim}" stroke="#00000014"/>
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#sk${x})"/>${hill}${sk}
-  <rect x="${x + w / 2 - 1.5}" y="${y}" width="3" height="${h}" fill="${p.trim}"/><rect x="${x}" y="${y + h * .42}" width="${w}" height="3" fill="${p.trim}"/>
-  <rect x="${x - 9}" y="${y + h + 5}" width="${w + 18}" height="5" rx="2" fill="${p.trim}" stroke="#00000012"/>`;
-}
-function roomBase(p, R, floorY){
-  let planks = ''; for (let i = 0; i < 5; i++){ const y = floorY + 6 + i * ((220 - floorY) / 5.2); planks += `<line x1="0" y1="${y.toFixed(1)}" x2="320" y2="${y.toFixed(1)}" stroke="${p.floor2}" stroke-width="1" opacity=".55"/>`; for (let x = (i % 2) * 40 + 14; x < 320; x += 80) planks += `<line x1="${x}" y1="${y.toFixed(1)}" x2="${x}" y2="${(y + (220 - floorY) / 5.2).toFixed(1)}" stroke="${p.floor2}" stroke-width="1" opacity=".4"/>`; }
-  return `<defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.wall}"/><stop offset="1" stop-color="${p.wall2}"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.floor2}"/><stop offset="1" stop-color="${p.floor}"/></linearGradient></defs>
-  <rect width="320" height="${floorY}" fill="url(#wl)"/><rect y="${floorY}" width="320" height="${220 - floorY}" fill="url(#fl)"/>${planks}<rect y="${floorY - 5}" width="320" height="6" fill="${p.trim}" opacity=".9"/>
-  <rect y="${floorY + 1}" width="320" height="6" fill="#00000012"/>`;
-}
-const roomArt = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#00000022"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="${c}" opacity=".85"/><circle cx="${x + w * .62}" cy="${y + h * .4}" r="${Math.min(w, h) * .18}" fill="#fff" opacity=".7"/>`;
-const roomPlant = (x, y, s) => `<path d="M${x - 9 * s} ${y} h${18 * s} l${-3 * s} ${20 * s} h${-12 * s}Z" fill="#B7794F"/><ellipse cx="${x - 7 * s}" cy="${y - 11 * s}" rx="${5 * s}" ry="${13 * s}" fill="#4F8A5B" transform="rotate(-24 ${x} ${y})"/><ellipse cx="${x + 7 * s}" cy="${y - 11 * s}" rx="${5 * s}" ry="${13 * s}" fill="#5E9C69" transform="rotate(24 ${x} ${y})"/><ellipse cx="${x}" cy="${y - 15 * s}" rx="${5 * s}" ry="${15 * s}" fill="#3F7B4E"/>`;
-const roomLamp = (x, y, c) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 62}" stroke="#555" stroke-width="2"/><ellipse cx="${x}" cy="${y + 63}" rx="9" ry="3" fill="#444"/><path d="M${x - 13} ${y} l5 -18 h16 l5 18Z" fill="${c}"/><ellipse cx="${x}" cy="${y + 8}" rx="26" ry="14" fill="#FFE9B5" opacity=".22"/>`;
-const ROOMS = {
-  living(p, R){
-    const wx = 22 + Math.floor(R() * 40), sx = 118 + Math.floor(R() * 24), sw = 130 + Math.floor(R() * 24);
-    return roomBase(p, R, 152) + roomWindow(R, wx, 30, 86, 86, p)
-      + `<path d="M${wx - 12} 18 h22 q4 50 -3 106 h-16 q-8 -56 -3 -106Z" fill="${p.accent}" opacity=".78"/><path d="M${wx + 86 - 12} 18 h22 q5 56 -3 106 h-16 q-6 -50 -3 -106Z" fill="${p.accent}" opacity=".78"/>`
-      + roomArt(sx + 18, 38, 34, 44, p.accent) + roomArt(sx + 60, 50, 46, 32, '#7A8F98')
-      + `<ellipse cx="${sx + sw / 2}" cy="196" rx="${sw * .62}" ry="17" fill="${p.accent}" opacity=".32"/>`
-      + `<rect x="${sx}" y="104" width="${sw}" height="40" rx="9" fill="${p.sofa}"/><rect x="${sx - 8}" y="116" width="18" height="46" rx="8" fill="${p.sofa}"/><rect x="${sx + sw - 10}" y="116" width="18" height="46" rx="8" fill="${p.sofa}"/>`
-      + `<rect x="${sx + 8}" y="128" width="${sw - 16}" height="28" rx="7" fill="#fff" opacity=".16"/><rect x="${sx + 12}" y="132" width="${sw / 2 - 14}" height="24" rx="6" fill="#00000010"/><rect x="${sx + sw / 2 + 2}" y="132" width="${sw / 2 - 14}" height="24" rx="6" fill="#00000010"/>`
-      + `<rect x="${sx + 10}" y="112" width="22" height="20" rx="5" fill="${p.accent}"/><rect x="${sx + sw - 34}" y="112" width="22" height="20" rx="5" fill="#fff" opacity=".9"/>`
-      + `<rect x="${sx + 6}" y="160" width="6" height="8" fill="#3b2f27"/><rect x="${sx + sw - 12}" y="160" width="6" height="8" fill="#3b2f27"/>`
-      + `<ellipse cx="${sx + sw / 2}" cy="188" rx="40" ry="11" fill="#6b5846"/><rect x="${sx + sw / 2 - 40}" y="180" width="80" height="9" rx="4" fill="#8B7355"/><rect x="${sx + sw / 2 - 28}" y="176" width="14" height="5" rx="1" fill="#fff"/><circle cx="${sx + sw / 2 + 14}" cy="177" r="4" fill="${p.accent}"/>`
-      + roomLamp(sx + sw + 28 > 300 ? 296 : sx + sw + 28, 70, '#F6EBD3') + (R() < .7 ? roomPlant(Math.max(20, wx - 8) > 40 ? 24 : 292, 150, 1) : '');
-  },
-  bed(p, R){
-    const bx = 74 + Math.floor(R() * 20), bw = 150, wx = R() < .5 ? 12 : 232, c2 = ['#fff', '#F3EEE6', '#E9EEF2'][Math.floor(R() * 3)];
-    return roomBase(p, R, 150) + (wx < 100 ? roomWindow(R, wx + 6, 34, 56, 78, p) : roomWindow(R, wx + 6, 34, 56, 78, p))
-      + roomArt(bx + 30, 38, 90, 40, p.accent)
-      + `<rect x="${bx - 6}" y="78" width="${bw + 12}" height="62" rx="9" fill="${p.sofa}"/>`
-      + `<rect x="${bx}" y="112" width="${bw}" height="46" rx="6" fill="${c2}"/><rect x="${bx}" y="132" width="${bw}" height="30" rx="5" fill="${p.accent}" opacity=".92"/><rect x="${bx}" y="132" width="${bw}" height="7" fill="#fff" opacity=".35"/>`
-      + `<rect x="${bx + 12}" y="100" width="56" height="22" rx="9" fill="#fff" stroke="#00000012"/><rect x="${bx + bw - 68}" y="100" width="56" height="22" rx="9" fill="#fff" stroke="#00000012"/>`
-      + `<rect x="${bx - 4}" y="158" width="${bw + 8}" height="6" fill="#3b2f27"/>`
-      + `<rect x="${bx - 40}" y="116" width="28" height="42" rx="3" fill="#9C7A55"/><rect x="${bx - 40}" y="128" width="28" height="2" fill="#00000030"/><path d="M${bx - 32} 112 l-3 -14 h14 l-3 14Z" fill="#F6EBD3"/><ellipse cx="${bx - 26}" cy="102" rx="22" ry="12" fill="#FFE9B5" opacity=".25"/>`
-      + `<rect x="${bx + bw + 12}" y="116" width="28" height="42" rx="3" fill="#9C7A55"/><rect x="${bx + bw + 12}" y="128" width="28" height="2" fill="#00000030"/><path d="M${bx + bw + 20} 112 l-3 -14 h14 l-3 14Z" fill="#F6EBD3"/>`
-      + `<ellipse cx="${bx + bw / 2}" cy="190" rx="92" ry="14" fill="${p.accent}" opacity=".26"/>`;
-  },
-  kitchen(p, R){
-    const wood = R() < .5, door = wood ? '#B98C5E' : p.cab, upper = wood ? '#C19A6C' : '#fff', fx = 238;
-    let tiles = ''; for (let x = 0; x < 232; x += 18) tiles += `<line x1="${x}" y1="86" x2="${x}" y2="124" stroke="#00000010"/>`; for (let y = 86; y < 124; y += 12) tiles += `<line x1="0" y1="${y}" x2="232" y2="${y}" stroke="#00000010"/>`;
-    let ups = ''; for (let i = 0; i < 4; i++) ups += `<rect x="${6 + i * 56}" y="20" width="54" height="52" rx="2" fill="${upper}" stroke="#00000018"/><rect x="${44 + i * 56}" y="58" width="3" height="10" rx="1" fill="#777"/>`;
-    let lows = ''; for (let i = 0; i < 4; i++) lows += `<rect x="${6 + i * 56}" y="128" width="54" height="58" rx="2" fill="${door}" stroke="#00000018"/><rect x="${20 + i * 56}" y="133" width="26" height="3" rx="1" fill="#777"/>`;
-    return roomBase(p, R, 170) + `<rect x="0" y="86" width="232" height="38" fill="${p.tile}"/>${tiles}${ups}`
-      + `<rect x="0" y="122" width="236" height="8" fill="${wood ? '#E8E2D8' : '#D9DEDF'}"/>${lows}<rect x="0" y="186" width="232" height="6" fill="#2d2d2d"/>`
-      + `<rect x="30" y="112" width="40" height="10" rx="2" fill="#C8CED0"/><path d="M50 112 v-12 q0 -6 8 -6" stroke="#9AA3A6" stroke-width="3" fill="none"/>`
-      + `<circle cx="150" cy="119" r="8" fill="#333"/><circle cx="176" cy="119" r="8" fill="#333"/><rect x="144" y="108" width="14" height="9" rx="2" fill="#B7410E"/>`
-      + `<rect x="${fx}" y="22" width="68" height="166" rx="4" fill="#DADFE0" stroke="#00000020"/><rect x="${fx}" y="78" width="68" height="3" fill="#00000028"/><rect x="${fx + 56}" y="40" width="4" height="26" rx="2" fill="#8A9396"/><rect x="${fx + 56}" y="96" width="4" height="36" rx="2" fill="#8A9396"/>`
-      + `<line x1="110" y1="0" x2="110" y2="12" stroke="#333"/><path d="M98 12 h24 l-4 12 h-16Z" fill="${p.accent}"/><ellipse cx="110" cy="30" rx="26" ry="9" fill="#FFE9B5" opacity=".28"/>`
-      + `<rect x="196" y="100" width="10" height="22" rx="2" fill="#6AA37A"/><rect x="209" y="106" width="9" height="16" rx="2" fill="${p.accent}"/>`;
-  },
-  bath(p, R){
-    const tub = R() < .55; let tiles = ''; for (let x = 0; x <= 320; x += 20) tiles += `<line x1="${x}" y1="0" x2="${x}" y2="160" stroke="#00000012"/>`; for (let y = 0; y <= 160; y += 20) tiles += `<line x1="0" y1="${y}" x2="320" y2="${y}" stroke="#00000012"/>`;
-    return `<rect width="320" height="160" fill="${p.tile}"/>${tiles}<rect y="160" width="320" height="60" fill="#B9C1C4"/><rect y="160" width="320" height="5" fill="#00000018"/>`
-      + `<rect x="196" y="30" width="112" height="132" fill="#CFE3EE" opacity=".5" stroke="#9AB" stroke-width="2"/><rect x="196" y="30" width="3" height="132" fill="#8A9AA3"/><circle cx="270" cy="52" r="9" fill="#9AA3A6"/><line x1="270" y1="30" x2="270" y2="46" stroke="#9AA3A6" stroke-width="3"/>`
-      + (tub ? `<rect x="190" y="130" width="124" height="38" rx="14" fill="#fff" stroke="#00000020"/>` : `<rect x="196" y="158" width="112" height="6" fill="#DCE2E4"/>`)
-      + `<rect x="16" y="104" width="120" height="58" rx="3" fill="#B98C5E" stroke="#00000020"/><rect x="16" y="98" width="120" height="10" rx="3" fill="#fff" stroke="#00000018"/><ellipse cx="76" cy="100" rx="30" ry="6" fill="#E9EEF0" stroke="#00000020"/><path d="M76 98 v-14 q0 -6 8 -6" stroke="#9AA3A6" stroke-width="3" fill="none"/>`
-      + `<rect x="34" y="24" width="84" height="56" rx="4" fill="#E9F3F8" stroke="${p.trim}" stroke-width="5"/><path d="M40 70 L70 32 L84 32 L54 70Z" fill="#fff" opacity=".55"/>`
-      + `<rect x="144" y="40" width="30" height="5" rx="2" fill="#9AA3A6"/><rect x="146" y="46" width="26" height="30" rx="2" fill="${p.accent}"/>`
-      + `<rect x="150" y="124" width="26" height="30" rx="8" fill="#fff" stroke="#00000020"/><rect x="146" y="110" width="34" height="18" rx="4" fill="#fff" stroke="#00000020"/>`;
-  },
-  office(p, R){
-    let lights = ''; for (let i = 0; i < 3; i++) lights += `<rect x="${40 + i * 100}" y="8" width="60" height="7" rx="2" fill="#fff"/><ellipse cx="${70 + i * 100}" cy="22" rx="46" ry="9" fill="#fff" opacity=".18"/>`;
-    const desk = x => `<rect x="${x}" y="116" width="96" height="8" rx="2" fill="#E9E5DD" stroke="#00000020"/><rect x="${x + 6}" y="124" width="5" height="50" fill="#9AA3A6"/><rect x="${x + 85}" y="124" width="5" height="50" fill="#9AA3A6"/><rect x="${x + 20}" y="84" width="40" height="28" rx="2" fill="#2B3A44" stroke="#9AA3A6" stroke-width="3"/><rect x="${x + 24}" y="88" width="32" height="20" fill="#5B8FB0" opacity=".7"/><rect x="${x + 36}" y="112" width="8" height="5" fill="#9AA3A6"/><rect x="${x + 26}" y="150" width="32" height="8" rx="4" fill="#2F3A40"/><rect x="${x + 38}" y="158" width="6" height="22" fill="#2F3A40"/>`;
-    return roomBase(p, R, 150) + lights + roomWindow(R, 214, 36, 80, 80, p) + desk(20) + desk(112) + roomPlant(300, 150, .9);
-  }
-};
-const ROOM_CACHE = new Map();
-function roomImg(kind, seed){
-  const key = kind + seed, hit = ROOM_CACHE.get(key); if (hit) return hit;
-  const R = roomRng((seed * 7919 + kind.length * 104729 + kind.charCodeAt(0) * 31) >>> 0), p = ROOM_PAL[Math.floor(R() * ROOM_PAL.length)];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">${ROOMS[kind](p, R)}</svg>`;
-  const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); ROOM_CACHE.set(key, uri); return uri;
-}
-const roomKinds = l => { const b = bld(l.b); if (b.kind === 'ind' || b.kind === 'off') return ['office']; return l.beds ? ['living', 'bed', 'kitchen', 'bath'] : ['living', 'kitchen', 'bath']; };
-const ROOM_LAB = {living:['Living room', '客廳'], bed:['Bedroom', '睡房'], kitchen:['Kitchen', '廚房'], bath:['Bathroom', '浴室'], office:['Unit', '單位']};
-const thumbOf = l => `<img class="vph" loading="lazy" alt="" src="${roomImg(roomKinds(l)[0], l.id)}">`;
-function galleryHTML(l){
-  const ks = roomKinds(l);
-  return `<div class="gal">${ks.map((k, i) => `<img loading="lazy" alt="${T(ROOM_LAB[k][0], ROOM_LAB[k][1])}" src="${roomImg(k, l.id)}">`).join('')}</div>
-  <div class="galn"><span>${T('Sample pictures, swipe for more', '示範圖片，左右滑動看更多')}</span><span>${ks.map(k => T(ROOM_LAB[k][0], ROOM_LAB[k][1])).join(' · ')}</span></div>`;
-}
-
 function vcard(l){
   const b = bld(l.b), cls = (S.sel === l.id ? ' sel' : '') + (S.hl === l.b ? ' hl' : '');
-  return `<div class="ucard vc${cls}" data-l="${l.id}">${thumbOf(l)}<div class="vx"><div class="vt"><div class="pr">${fmtPrice(l)}</div></div><div class="vb">${bTitle(b)}</div>
-    <div class="fl">${floorText(l)} · ${flatTxt(l)} · ${sLab(l.size)}${l.beds ? ' · ' + BEDN(l.beds) : ''}</div>
-    <div class="sp">${l.mode === 'buy' ? T(`HK$${l.psf.toLocaleString()}/sq ft`, `實用呎價 HK$${l.psf.toLocaleString()}`) + ' · ' : ''}${T(`listed ${l.days}d ago`, `${l.days} 日前刊登`)}</div></div></div>`;
+  return `<div class="ucard vc${cls}" data-l="${l.id}"><div class="vx"><div class="vt"><div class="pr">${fmtPrice(l)}</div></div><div class="vb">${bTitle(b)}</div>
+    <div class="fl">${[listingPosition(l), sLab(l.size)].filter(Boolean).join(' · ')}${l.beds ? ' · ' + BEDN(l.beds) : ''}</div>
+    <div class="sp">${l.mode === 'buy' ? T(`HK$${l.psf.toLocaleString()}/sq ft`, `實用呎價 HK$${l.psf.toLocaleString()}`) + ' · ' : ''}${T('Updated', '更新日期')} ${l.updated}</div></div></div>`;
 }
 function renderInView(c){
   const el = $('#vlist'); if (!el) return;
@@ -1562,8 +1447,7 @@ function renderDetail(){
   let marks = '', labs = '';
   b.labels.forEach((lab, i) => { if (i % 10 === 9 || i === 0 || i === b.floors - 1) labs += `<div class="flab" style="bottom:${(i + .5) * fh}px">${lab}</div>`; });
   v.forEach(l => {
-    if (l.zoneOnly){ const [a, c] = zoneRange(b, l.zone); marks += `<div class="zone ${l.mode}${S.sel === l.id ? ' sel' : ''}" data-l="${l.id}" style="top:${y(c)}px;height:${(c - a + 1) * fh}px;left:${92 + (l.flat.charCodeAt(0) - 65) * 6}px" title="${floorText(l)} · ${flatTxt(l)}"></div>`; }
-    else marks += `<div class="tick ${l.mode}${S.sel === l.id ? ' sel' : ''}" data-l="${l.id}" style="top:${y(l.idx)}px;height:${Math.max(3, fh - 1)}px" title="${floorLab(l.label)} · ${flatTxt(l)}"></div>`;
+    if (l.zoneOnly){ const [a, c] = zoneRange(b, l.zone); marks += `<div class="zone ${l.mode}${S.sel === l.id ? ' sel' : ''}" data-l="${l.id}" style="top:${y(c)}px;height:${(c - a + 1) * fh}px;left:${92 + ((l.flat || 'A').charCodeAt(0) - 65) * 6}px" title="${listingPosition(l)}"></div>`; }
   });
   const ar = area_(b.area), buy = S.mode === 'buy';
   $('#side').innerHTML = `<button class="back" data-a="${b.area}">← ${isZh() ? zh(ar.zh) : ar.name}</button>
@@ -1583,17 +1467,16 @@ function renderDetail(){
   t.addEventListener('click', e => {
     const m = e.target.closest('[data-l]'); if (m) return selectListing(+m.dataset.l, true);
     const r = t.getBoundingClientRect(), i = Math.floor((r.bottom - e.clientY) / fh);
-    let best = null, bd = 1e9; v.forEach(l => { const li = l.zoneOnly ? (zoneRange(b, l.zone)[0] + zoneRange(b, l.zone)[1]) / 2 : l.idx; const d = Math.abs(li - i); if (d < bd){ bd = d; best = l; } });
+    let best = null, bd = 1e9; v.filter(l => l.zoneOnly).forEach(l => { const [low, high] = zoneRange(b, l.zone); const li = (low + high) / 2; const d = Math.abs(li - i); if (d < bd){ bd = d; best = l; } });
     if (best) selectListing(best.id, true);
   });
 }
 function ucard(l){
-  const kindU = bld(l.b).kind === 'ind' ? T('Workshop unit', '工業單位') : T('Office unit', '寫字樓單位');
   return `<div class="ucard${S.sel === l.id ? ' sel' : ''}" data-l="${l.id}">
     <div class="pr">${fmtPrice(l)}</div>
-    <div class="fl">${floorText(l)} · ${flatTxt(l)}${l.zoneOnly ? `<span class="badge zone">${T('Zone only', '只列區間')}</span>` : ''}</div>
-    <div class="sp">${T(`${l.size.toLocaleString()} sq ft saleable`, `實用面積 ${l.size.toLocaleString()} 呎`)} · ${l.beds ? T(`${l.beds} bed · ${l.baths} bath`, `${l.beds}房 · ${l.baths}浴室`) : kindU}<br>${l.mode === 'buy' ? T(`HK$${l.psf.toLocaleString()}/sq ft`, `實用呎價 HK$${l.psf.toLocaleString()}`) + ' · ' : ''}${viewTxt(l)}<br>${T(`${l.agent}, ${l.agency} · listed ${l.days}d ago`, `${l.agent}，${l.agency} · ${l.days}日前放盤`)}</div>
-    <div class="acts"><button class="pri" data-view="${l.id}">${T('View from floor', '查看樓層景觀')}</button></div>
+    ${listingPosition(l) ? `<div class="fl">${listingPosition(l)}</div>` : ''}
+    <div class="sp">${T(`${l.size.toLocaleString()} sq ft saleable`, `實用面積 ${l.size.toLocaleString()} 呎`)} · ${BEDN(l.beds)}<br>${psfTxt(l.psf)} · ${T('Updated', '更新日期')} ${l.updated}</div>
+    <div class="acts">${listingSource(l)}</div>
   </div>`;
 }
 function renderSide(){ calcHeat(); drawHeatLegend(); refreshFbar(); S.b ? renderDetail() : renderHome(); }
@@ -1604,7 +1487,6 @@ const sideClick = e => {
   const ar = e.target.closest('[data-a]'); if (ar) return selectArea(ar.dataset.a);
   const ec = e.target.closest('.ecard, .brow'); if (ec) return selectBuilding(ec.dataset.b);
   const ch = e.target.closest('[data-d]'); if (ch) return selectDistrict(ch.dataset.d);
-  const vw = e.target.closest('[data-view]'); if (vw) return viewFrom(+vw.dataset.view);
   const sh = e.target.closest('[data-show]'); if (sh) return selectListing(+sh.dataset.show, true);
   const uc = e.target.closest('.ucard'); if (uc) return selectListing(+uc.dataset.l, true);
 };
@@ -1956,12 +1838,12 @@ function drawMarkers(){
   clearMarkers(); bands.forEach(x => x.remove()); bands = []; drawBuildingMarkers();
   if (!S.b) return; pinHd = camHeading();
   const b = bld(S.b);
-  vis(b).forEach(l => {
+  vis(b).filter(l => l.zoneOnly).forEach(l => {
     const sel = S.sel === l.id, alt = listingAlt(l);
     ringAt(b, alt, sel ? 'rgba(240,162,58,1)' : l.mode === 'buy' ? 'rgba(14,106,115,.9)' : 'rgba(47,111,176,.9)', sel ? 9 : 4, sel);
     const p = unitPinPos(b, l);
     const m = safeNew(G.Marker3DInteractiveElement, {position:{lat:p.lat, lng:p.lng, altitude:alt + (absMode() ? gAlt(b) : 0)}, altitudeMode:absMode() || G.AltitudeMode.RELATIVE_TO_GROUND, drawsWhenOccluded:true, zIndex:sel ? 20 : 5, title:`${floorText(l)} · ${fmtShort(l)}`});
-    m.append(mkPin(sel ? '#F0A23A' : l.mode === 'buy' ? '#0E6A73' : '#2F6FB0', l.zoneOnly ? '≈' : String(l.label), sel ? 1.2 : .85, sel ? 1 : .92));
+    m.append(mkPin(sel ? '#F0A23A' : l.mode === 'buy' ? '#0E6A73' : '#2F6FB0', '≈', sel ? 1.2 : .85, sel ? 1 : .92));
     m.addEventListener('gmp-click', ev => { try { ev.stopPropagation(); } catch (e) {} selectListing(l.id, false); });
     map3d.append(m); markers.set(l.id, m);
   });
@@ -1981,27 +1863,15 @@ function selectListing(id, fly){
   const card = document.querySelector(`.vc[data-l="${id}"]`); if (card) card.scrollIntoView({block:'nearest', behavior:'smooth'});
   if (fly && bld(l.b).lat != null){ const b = bld(l.b); cam(buildingCam(b)); }
 }
-function viewFrom(id){
-  const l = byId(id); if (!l) return;
-  if (V2.on){ set2D(false); setTimeout(() => viewFrom(id), 600); return; }   // the view from a flat needs the 3D map
-  if (bld(l.b).lat == null) return msg(T('This block has no map position yet, so the floor view is not available.', '這幢大廈暫時未有地圖位置，未能顯示樓層景觀。'));
-  hidePop(); if (S.sel !== id) { S.sel = id; S.hl = l.b; renderSide(); drawMarkers(); }
-  const b = bld(l.b), R = 420, alt = listingAlt(l), g0 = gAlt(b);
-  const tilt = alt < R * Math.cos(86 * Math.PI / 180) ? Math.acos(Math.max(.01, alt) / R) * 180 / Math.PI : 86; // keep the eye at floor height for low floors
-  const camPos = wallPoint(b, l.hd, 3), ctr = offset(camPos.lat, camPos.lng, R * Math.sin(tilt * Math.PI / 180), l.hd);
-  cam({center:{lat:ctr.lat, lng:ctr.lng, altitude:Math.max(0, g0 + alt - R * Math.cos(tilt * Math.PI / 180))}, range:R, tilt, heading:l.hd}, 2600);
-  S.viewing = id;
-  setViewbar(l); $('#viewbar').classList.add('on');
-}
 function popHTML(l){
   const b = bld(l.b);
-  return `<div class="ph"><div><b>${bTitle(b)}</b><small>${aName(area_(b.area))}</small></div><button class="px" aria-label="${T('Close', '關閉')}">×</button></div>${galleryHTML(l)}${ucard(l)}`;
+  return `<div class="ph"><div><b>${bTitle(b)}</b><small>${aName(area_(b.area))}</small></div><button class="px" aria-label="${T('Close', '關閉')}">×</button></div>${ucard(l)}`;
 }
 function showPop(id){ const l = byId(id); if (!l) return; S.pop = id; const el = $('#unitpop'); el.innerHTML = popHTML(l); el.classList.add('on'); }
 function bldPopHTML(b){
   const v = vis(b).slice().sort((x, y) => listingAlt(y) - listingAlt(x)), top = v.slice(0, 5);
   return `<div class="ph"><div><b>${bTitle(b)}</b><small>${aName(area_(b.area))} · ${forTxt(v.length)}</small></div><button class="px" aria-label="${T('Close', '關閉')}">×</button></div>`
-    + (v.length ? top.map(l => `<div class="brw" data-l="${l.id}"><img alt="" src="${roomImg(roomKinds(l)[0], l.id)}"><div><b>${fmtPrice(l)}</b><span>${floorText(l)} · ${flatTxt(l)} · ${sLab(l.size)}${l.beds ? ' · ' + BEDN(l.beds) : ''}</span></div></div>`).join('')
+    + (v.length ? top.map(l => `<div class="brw" data-l="${l.id}"><div><b>${fmtPrice(l)}</b><span>${[listingPosition(l), sLab(l.size)].filter(Boolean).join(' · ')}${l.beds ? ' · ' + BEDN(l.beds) : ''}</span></div></div>`).join('')
       + (v.length > top.length ? `<div class="brm">${T(`${v.length - top.length} more, listed first in the list`, `另有 ${v.length - top.length} 個盤，已排在清單最前`)}</div>` : '')
       : `<p class="sub" style="margin:6px 0 2px">${T('No listings match your filters in this building.', '這幢大廈沒有符合篩選條件的盤。')}</p>`);
 }
@@ -2010,15 +1880,9 @@ function hidePop(){ S.pop = null; const el = document.getElementById('unitpop');
 $('#unitpop').addEventListener('click', e => {
   if (e.target.closest('.px')){ hidePop(); S.hl = null; S.sel = null; renderSide(); drawMarkers(); return; }
   const bw = e.target.closest('.brw'); if (bw) return selectListing(+bw.dataset.l, false);
-  const vw = e.target.closest('[data-view]'); if (vw) return viewFrom(+vw.dataset.view);
   const sh = e.target.closest('[data-show]'); if (sh) { const l = byId(+sh.dataset.show); return selectListing(l.id, true); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ hidePop(); $('#qdrop').classList.remove('on'); } });
-function setViewbar(l){
-  if (!l) return; const b = bld(l.b), alt = listingAlt(l);
-  $('#vbTitle').textContent = T(`Looking out from ${floorText(l)}, Flat ${l.flat} · ${b.name}`, `由${floorText(l)} ${l.flat}室望出去 · ${bTitle(b)}`);
-  $('#vbSub').textContent = T(`${viewTxt(l)} · about ${Math.round(alt)} m up${l.zoneOnly ? ', middle of the floor zone' : ''}. Approximate, from Lands Department 3D data.`, `${viewTxt(l)} · 離地約 ${Math.round(alt)} 米${l.zoneOnly ? '，位於樓層區間中段' : ''}。位置為概約，資料來自地政總署 3D 地圖。`);
-}
 function exitView(fly){ hidePop(); if (!S.viewing) return; const id = S.viewing; S.viewing = null; $('#viewbar').classList.remove('on'); if (fly) selectListing(id, true); }
 $('#btnBack').onclick = () => exitView(true);
 function selectDistrict(id){
@@ -2050,7 +1914,7 @@ function guideHTML(){
     ['pinch', T('Zoom in and out', '放大及縮小'), T('Pinch two fingers together to zoom out, or spread them apart to zoom in.', '兩隻手指向內合攏即縮小，向外分開即放大。')],
     ['tilt', T('Change the angle', '調整視角高低'), T('Put two fingers side by side on the screen and slide both up or down together. Down looks more from above, up looks more along the street.', '兩隻手指並排按在螢幕上，一同向上或向下滑動。向下是由高處俯瞰，向上則更貼近街道水平。')],
     ['rot', T('Turn the view', '旋轉地圖'), T('Keep one finger still and move a second finger in a circle around it.', '一隻手指按住不動，另一隻手指圍繞它畫圈。')],
-    ['tap', T('Open a building', '查看大廈'), T('Tap a pin to see that building\'s flats and pictures. Tap a numbered bubble to zoom in on that group.', '按一下標記即可查看該大廈的單位及圖片。按一下數字圓圈會放大到該組大廈。')]];
+    ['tap', T('Open a building', '查看大廈'), T('Tap a pin to see that building\'s available listings. Tap a numbered bubble to zoom in on that group.', '按一下標記即可查看該大廈的盤源。按一下數字圓圈會放大到該組大廈。')]];
   const desk = [
     ['mouse', T('Move the map', '移動地圖'), T('Drag with the left mouse button.', '按住滑鼠左鍵拖曳。')],
     ['wheel', T('Zoom in and out', '放大及縮小'), T('Scroll the mouse wheel.', '轉動滑鼠滾輪。')],
