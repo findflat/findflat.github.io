@@ -1334,7 +1334,7 @@ function applyF(){
 const VL = {n:30}; let vlCam = null, vlT = 0;
 function inViewList(c){
   const R = Math.max(140, c.range * .75), out = [];
-  LISTED_BUILDINGS.forEach(b => { if (b.lat == null) return; const d = dist(c, b); if (d > R) return; const v = vis(b); for (let i = 0; i < v.length; i++) out.push({l:v[i], d}); });
+  LISTED_BUILDINGS.forEach(b => { if (b.lat == null || (S.portalArea && b.area !== S.portalArea)) return; const d = dist(c, b); if (!S.portalArea && d > R) return; const v = vis(b); for (let i = 0; i < v.length; i++) out.push({l:v[i], d}); });
   const key = {near:o => o.d, plo:o => o.l.price, phi:o => -o.l.price, sz:o => -o.l.size, psf:o => o.l.mode === 'buy' ? o.l.psf : o.l.price / o.l.size, nw:o => -Date.parse(o.l.updated || o.l.checked)}[F.sort] || (o => o.d);
   out.forEach(o => o.k = key(o));
   return out.sort((x, y) => ((y.l.b === S.hl) - (x.l.b === S.hl)) || x.k - y.k || x.d - y.d);
@@ -1355,11 +1355,11 @@ function renderInView(c){
   const focusedListing = el.querySelector('button[data-l]:focus')?.dataset.l;
   c = c || camNow() || {lat:AREA.lat, lng:AREA.lng, range:OVERVIEW.range}; vlCam = c;
   const all = inViewList(c), n = all.length, shown = all.slice(0, VL.n), buy = S.mode === 'buy';
-  FCOUNT = n ? T(`${n.toLocaleString()} ${buy ? 'for sale' : 'for rent'} in view`, `畫面內 ${n.toLocaleString()} 個${buy ? '放售' : '放租'}盤`) : T('Nothing in view', '畫面內沒有盤');
+  FCOUNT = S.portalArea ? forTxt(n.toLocaleString()) : n ? T(`${n.toLocaleString()} ${buy ? 'for sale' : 'for rent'} in view`, `畫面內 ${n.toLocaleString()} 個${buy ? '放售' : '放租'}盤`) : T('Nothing in view', '畫面內沒有盤');
   const fc = $('#fcount'); if (fc) fc.textContent = FCOUNT;
   el.innerHTML = shown.map(o => vcard(o.l)).join('')
     + (n > shown.length ? `<button class="more" data-more>${T(`Show more (${(n - shown.length).toLocaleString()} left)`, `顯示更多（尚有 ${(n - shown.length).toLocaleString()} 個）`)}</button>` : '')
-    + (!n ? `<p class="sub">${fOn() ? T('Nothing here matches your filters. Try widening them, or move the map.', '這個範圍內沒有符合條件的盤。可以放寬篩選條件，或移動地圖。') : T('No listings in this part of the map. Move the map to find some.', '地圖這個範圍內沒有盤，請移動地圖。')}</p>` : '');
+    + (!n ? `<p class="sub">${S.portalArea ? (fOn() ? T('No listings in this area match your filters.', '區內沒有符合篩選條件的盤源。') : T('No listings from Find Flat in this area. Try the property portals above.', '搵樓通暫無區內盤源，可瀏覽上方的地產網站。')) : fOn() ? T('Nothing here matches your filters. Try widening them, or move the map.', '這個範圍內沒有符合條件的盤。可以放寬篩選條件，或移動地圖。') : T('No listings in this part of the map. Move the map to find some.', '地圖這個範圍內沒有盤，請移動地圖。')}</p>` : '');
   if (focusedListing) el.querySelector(`button[data-l="${focusedListing}"]`)?.focus({preventScroll:true});
 }
 // called while the camera moves; redraws the list when the view has really changed
@@ -1956,6 +1956,7 @@ function drawMarkers(){
 // fly === false (a click on the map itself) leaves the camera exactly where it is
 function selectBuilding(id, fly){
   const b = bld(id); if (!b || !vis(b).length) return;
+  if (S.portalArea && b.area !== S.portalArea) S.portalArea = null;
   S.area = null; S.b = null; S.sel = null; S.hl = id; exitView(false); hidePop();
   renderSide(); drawMarkers(); showBldPop(id);
   if (fly !== false) cam(buildingCam(b));
