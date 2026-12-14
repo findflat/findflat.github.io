@@ -1170,7 +1170,7 @@ BUILDINGS.forEach(b => {
   b.labels = floorLabels(b.floors, b.start, b.skip);
   b.fh = b.fhReal;
   b.listings = [];
-  if (b.named && b.kind === 'res') {
+  if (b.named) {
     buildingsByName.set(b.name, buildingsByName.has(b.name) ? null : b);
   }
 });
@@ -1181,6 +1181,7 @@ BUILDINGS.forEach(b => {
     ...entry,
     id:index + 1,
     b:b.id,
+    kind:'res',
     zoneOnly:Boolean(entry.zone),
     price:entry.mode === 'buy' ? entry.price / 1e6 : entry.price,
     psf:Math.round(entry.price / entry.size)
@@ -1237,7 +1238,7 @@ const KN = {res:['Residential', '住宅'], ind:['Industrial', '工業大廈'], c
 const PRICES = {buy:[3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50], rent:[8000, 10000, 15000, 20000, 30000, 40000, 60000, 80000]};
 const SIZES = [300, 400, 500, 600, 800, 1000, 1500, 2000, 3000];
 const lzone = l => l.zone;
-const lkind = l => { const k = bld(l.b).kind; return k === 'mfsc' ? 'res' : k; };
+const lkind = l => l.kind;
 function passF(l){
   if (F.pmin != null && l.price < F.pmin) return false;
   if (F.pmax != null && l.price > F.pmax) return false;
