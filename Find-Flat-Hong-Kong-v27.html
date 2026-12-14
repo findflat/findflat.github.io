@@ -987,7 +987,7 @@ body.v2d #attr2d{display:block}
 </main>
 <div id="guide" role="dialog" aria-modal="true"><div class="gp" id="gpanel"></div></div>
 
-<script src="property-listings.js"></script>
+<script src="property-listings.js?v=20261214-sales"></script>
 <script>
 /* ---------- data ---------- */
 const AREA = {name:'Hong Kong', zh:'香港', lat:22.3400, lng:114.1600, blurb:'across all 18 districts', blurbZh:'涵蓋全港十八區'};
@@ -1566,10 +1566,25 @@ const buildingSale = b => typeof BUILDING_SALES === 'undefined' ? undefined : BU
 const saleRange = sale => sale.low === sale.high ? `$${sale.low}m` : `$${sale.low}–${sale.high}m`;
 function buildingPin(b, selected){
   const sale = buildingSale(b);
-  const label = sale ? saleRange(sale) : '–';
-  const w = Math.max(50, label.length * 7 + 16), h = 32, x = w / 2;
+  let label, description;
+  if (sale){
+    label = saleRange(sale);
+    description = `${T('Recent registered sales', '近期註冊成交')} · HK${label}`;
+  } else {
+    const prices = vis(b).map(l => l.price);
+    const low = Math.min(...prices), high = Math.max(...prices);
+    const rent = S.mode === 'rent';
+    const scale = rent ? 1000 : 1;
+    const suffix = rent ? T('k/mo', 'k/月') : 'm';
+    const amount = new Intl.NumberFormat('en-HK', {maximumFractionDigits:3});
+    const range = low === high ? amount.format(low / scale) : `${amount.format(low / scale)}–${amount.format(high / scale)}`;
+    const asking = `$${range}${suffix}`;
+    label = prices.length ? `${T('Ask', '叫價')} ${asking}` : T('Price unavailable', '未有叫價');
+    description = prices.length ? `${T('Asking price', '叫價')} · HK${asking}` : label;
+  }
+  const w = Math.max(50, label.length * 8 + 16), h = 32, x = w / 2;
   const fill = selected ? '#804707' : '#0E5F66';
-  const title = bTitle(b) + (sale ? ` · ${T('Recent registered sales', '近期註冊成交')} HK${label}` : '');
+  const title = `${bTitle(b)} · ${description}`;
   const tpl = document.createElement('template');
   tpl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="M8 1H${w - 8}Q${w - 1} 1 ${w - 1} 8V17Q${w - 1} 24 ${w - 8} 24H${x + 5}L${x} 31 ${x - 5} 24H8Q1 24 1 17V8Q1 1 8 1Z" fill="${fill}" stroke="#fff" stroke-width="2"/><text x="${x}" y="16.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Arial,sans-serif">${label}</text></svg>`;
   return {tpl, w, h, title};
