@@ -29,3 +29,18 @@ const PROPERTY_LISTINGS = [
   {building:'Cullinan West Tower 7', mode:'rent', price:26000, size:353, beds:1, zone:'mid', flat:'F', updated:'2026-12-14',
     url:'https://hk.centanet.com/findproperty/en/detail/CULLINAN-WEST-Phase-5-Cullinan-West-III-TOWER-7_MXL894?theme=rent'}
 ];
+
+/* Ranges from the recent residential sales shown in the linked transaction records.
+   Only 2026 registrations observed by 14 December are counted. The public tables are
+   snapshots, so their coverage may be incomplete. Values are in HKD millions. */
+const BUILDING_SALES = {
+  'Dragon View Garden': {low:9.5, high:10.42, count:4, source:'https://www.28hse.com/en/estate/detail/dragon-view-garden-1050/transaction'},
+  'Park Towers Tower I': {low:20.8, high:30.9, count:5, source:'https://hk.centanet.com/findproperty/en/detail/Park-Towers_DLM904?theme=buy'},
+  'Victoria Centre Block 1': {low:6.87, high:10.9, count:3, source:'https://hk.centanet.com/findproperty/en/detail/Victoria-Centre_DLH967?theme=buy'},
+  'Victoria Centre Block 2': {low:17.6, high:24.75, count:5, source:'https://hk.centanet.com/findproperty/en/detail/Victoria-Centre-Block-2_DLD370?theme=buy'},
+  'Diva': {low:9.65, high:12.08, count:5, source:'https://hk.centanet.com/findproperty/en/transaction-detail/-_26111901560073'},
+  'Merlin Garden': {low:5.16, high:7.38, count:5, source:'https://hk.centanet.com/findproperty/en/transaction-detail/-_26111601190033'},
+  'Sorrento Tower 2': {low:22, high:29, count:5, source:'https://hk.centanet.com/findproperty/en/detail/Sorrento%E3%83%BBPHASE-2%E3%83%BBBlock-2_SVW893?theme=buy'},
+  'The Waterfront Tower I': {low:12.8, high:54, count:5, source:'https://hk.centanet.com/findproperty/en/detail/%E6%BC%BE%E6%97%A5%E5%B1%85-1%E6%9C%9F-1%E5%BA%A7_SVE049?theme=buy'},
+  'Cullinan West Tower 7': {low:8.13, high:10.9, count:4, source:'https://hk.centanet.com/findproperty/en/detail/%E5%8C%AF%E7%92%BD-5%E6%9C%9F-%E5%8C%AF%E7%92%BDIII-7%E5%BA%A7_MXM113?theme=buy'}
+};
