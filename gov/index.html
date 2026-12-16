@@ -1875,6 +1875,13 @@ const schColor = x => x.kind === 'sec' ? BGROUP[schGroup(x)][1] : SKIND[x.kind][
 const schGlyph = x => x.kind === 'sec' && x.bnd ? x.bnd.t.split('–')[0] : skGlyph(x.kind);
 const bandTxt = x => x.bnd ? `Band ${x.bnd.t}` : '';
 const schKindTxt = s => skName(s.kind);
+// A shaded area at 50% opacity. Falls back to an outline where the map can't draw filled polygons.
+function areaFill(coords, color, alt, opacity){
+  const ring = coords.map(([lng, lat]) => ({lat, lng, altitude:alt}));
+  if (G.Polygon3DElement) return safeNew(G.Polygon3DElement, {outerCoordinates:ring, altitudeMode:G.AltitudeMode.RELATIVE_TO_GROUND, fillColor:hexA(color, opacity == null ? .5 : opacity), strokeColor:hexA(color, 0), strokeWidth:0, drawsOccludedSegments:true});
+  if (G.Polyline3DElement) return safeNew(G.Polyline3DElement, {coordinates:ring.concat([ring[0]]), altitudeMode:G.AltitudeMode.RELATIVE_TO_GROUND, strokeColor:hexA(color, 1), strokeWidth:6, outerColor:'rgba(255,255,255,.95)', outerWidth:.4, drawsOccludedSegments:true});
+  return null;
+}
 function drawSchools(){
   SCH.els.forEach(e => e.remove()); SCH.els = [];
   if (V2.on){ draw2dSchools(); return; }
@@ -1883,10 +1890,10 @@ function drawSchools(){
   const drawn = new Set();
   SCH.last = camNow() || {lat:AREA.lat, lng:AREA.lng, range:OVERVIEW.range};
   schView().forEach(s => {
-    if (G.Polyline3DElement && s.ringM.length && !(s.bid && drawn.has(s.bid))){
+    if ((G.Polygon3DElement || G.Polyline3DElement) && s.ringM.length && !(s.bid && drawn.has(s.bid))){
       if (s.bid) drawn.add(s.bid);
       const band = bandOf(s);
-      add.push(safeNew(G.Polyline3DElement, {coordinates:band.concat([band[0]]).map(([lng, lat]) => ({lat, lng, altitude:s.height + .6})), altitudeMode:G.AltitudeMode.RELATIVE_TO_GROUND, strokeColor:hexA(schColor(s), 1), strokeWidth:6, outerColor:'rgba(255,255,255,.95)', outerWidth:.4, drawsOccludedSegments:true}));
+      const fl = areaFill(band, schColor(s), s.height + .6); if (fl) add.push(fl);
     }
     const m = safeNew(G.Marker3DInteractiveElement, {position:{lat:s.lat, lng:s.lng, altitude:MESH ? 8 : s.height + 8}, altitudeMode:MESH || G.AltitudeMode.RELATIVE_TO_GROUND, title:schName(s), drawsWhenOccluded:true, zIndex:3});
     m.append(schPin(schColor(s), schGlyph(s), s.kind === 'kg' || (s.kind === 'sec' && !s.bnd) ? .46 : .58));
@@ -2465,6 +2472,13 @@ const GOV = (() => {
         classificationType:C.ClassificationType.BOTH, material:C.Color.fromCssColorString(this._o.strokeColor || '#F0A23A')}};
     }
   }
+  class Poly extends Obj {
+    _make(){
+      const c = this._o.outerCoordinates || []; if (c.length < 3) return null;
+      const col = C.Color.fromCssColorString(this._o.fillColor || 'rgba(240,162,58,.5)');
+      return {polygon:{hierarchy:new C.PolygonHierarchy(c.map(p => C.Cartesian3.fromDegrees(p.lng, p.lat))), material:col, classificationType:C.ClassificationType.BOTH}};
+    }
+  }
   class GovMap {
     constructor(o){
       this._l = {}; this._init = o || {}; this.el = document.createElement('div'); this.el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
@@ -2550,7 +2564,7 @@ const GOV = (() => {
   return {
     load: async () => {
       if (!C) throw new Error('The 3D viewer did not load.');
-      return {Map3DElement:GovMap, Marker3DElement:Marker, Marker3DInteractiveElement:Marker, PinElement:Pin, Polyline3DElement:Line,
+      return {Map3DElement:GovMap, Marker3DElement:Marker, Marker3DInteractiveElement:Marker, PinElement:Pin, Polyline3DElement:Line, Polygon3DElement:Poly,
         AltitudeMode:{RELATIVE_TO_GROUND:'RELATIVE_TO_GROUND', RELATIVE_TO_MESH:'RELATIVE_TO_MESH', ABSOLUTE:'ABSOLUTE', CLAMP_TO_GROUND:'CLAMP_TO_GROUND'}, MapMode:{SATELLITE:'SATELLITE', HYBRID:'HYBRID'}};
     }
   };
