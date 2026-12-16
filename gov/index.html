@@ -1936,7 +1936,7 @@ function drawSchools(){
 function goSchool(id, fly){
   const s = SCH.items.find(x => x.id === id); if (!s) return;
   const box = $('#mapmsg'), both = s.bnd && s.bnd.src === 2, src = T(both ? 'schoolbanding.com and hktutorlink.hk' : 'hktutorlink.hk', both ? 'schoolbanding.com 及 hktutorlink.hk' : 'hktutorlink.hk');
-  msg(`<b>${schName(s)}</b><br><span style="color:#5B6B6E">${schKindTxt(s)}${s.bnd ? ` · <b>${bandTxt(s)}</b>` : ''}${s.floors ? ' · ' + T(`${s.floors} storey${s.floors === 1 ? '' : 's'} · ${s.height} m`, `${s.floors}層 · ${s.height}米`) : ''}<br>${[bi(s.fin), bi(s.gen), bi(s.rel)].filter(Boolean).join(' · ')}${s.dist ? ' · ' + distTxt(s.dist) : ''}${s.bnd ? `<br><i>${T(`Unofficial estimate (${s.bnd.y}) from ${src}. The Education Bureau does not publish school bands.`, `非官方估算（${s.bnd.y}），資料來自 ${src}。教育局並不公佈學校組別。`)}</i>` : ''}<br><i>${T('School details from the Education Bureau school list.', '學校資料來自教育局學校名單。')}</i></span>`);
+  msg(`<b>${schName(s)}</b><br><span style="color:#5B6B6E">${schKindTxt(s)}${s.bnd ? ` · <b>${bandTxt(s)}</b>` : ''}${s.floors ? ' · ' + T(`${s.floors} storey${s.floors === 1 ? '' : 's'} · ${s.height} m`, `${s.floors}層 · ${s.height}米`) : ''}<br>${[bi(s.fin), bi(s.gen), bi(s.rel)].filter(Boolean).join(' · ')}${s.dist ? ' · ' + distTxt(s.dist) : ''}</span>`);
   clearTimeout(SCH.t);   // stays until the map or the × is tapped
   if (fly !== false) cam({center:{lat:s.lat, lng:s.lng, altitude:s.height * .4}, range:Math.max(170, s.height * 4), tilt:keepTilt(62), heading:keepHeading(28)}, 1500);
 }
