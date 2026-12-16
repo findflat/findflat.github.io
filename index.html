@@ -1916,7 +1916,7 @@ function drawSchools(){
     if ((G.Polygon3DElement || G.Polyline3DElement) && s.ringM.length && !(s.bid && drawn.has(s.bid))){
       if (s.bid) drawn.add(s.bid);
       const band = bandOf(s);
-      const fl = areaFill(band, schColor(s), s.height + .6); if (fl) add.push(fl);
+      const fl = areaFill(band, schColor(s), s.height + 8); if (fl) add.push(fl);
     }
     const m = safeNew(G.Marker3DInteractiveElement, {position:{lat:s.lat, lng:s.lng, altitude:MESH ? 8 : s.height + 8}, altitudeMode:MESH || G.AltitudeMode.RELATIVE_TO_GROUND, title:schName(s), drawsWhenOccluded:true, zIndex:3});
     m.append(schPin(schColor(s), schGlyph(s), s.kind === 'kg' || (s.kind === 'sec' && !s.bnd) ? .46 : .58));
