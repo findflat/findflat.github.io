@@ -995,7 +995,7 @@ body.v2d #attr2d{display:block}
 /* ---------- data ---------- */
 const AREA = {name:'Hong Kong', zh:'香港', lat:22.3400, lng:114.1600, blurb:'across all 18 districts', blurbZh:'涵蓋全港十八區'};
 const OVERVIEW = {range:62000, heading:0, tilt:28};
-const WIDE = {areaRange:6500, heatMax:30000, listCap:150, schMax:9000, cells:[[220,0],[400,60],[650,120],[900,190],[1300,260],[1900,340],[2600,440],[3600,580],[5000,750],[6500,950],[10000,1250],[16000,1900],[26000,3300],[1e9,6000]]};
+const WIDE = {areaRange:6500, heatMax:30000, listCap:150, schMax:9000, cells:[[500,0],[700,60],[950,120],[1300,190],[1900,260],[2600,340],[3600,460],[5000,620],[6500,800],[10000,1100],[16000,1800],[26000,3200],[1e9,6000]]};
 const AREAS = [
   {id:'CW', name:'Central and Western', zh:'中西區', lat:22.2836, lng:114.1491},
   {id:'EA', name:'Eastern', zh:'東區', lat:22.2853, lng:114.2153},
@@ -1739,7 +1739,7 @@ function camNow(){
 }
 // Zoomed out, buildings are grouped into counted bubbles on a grid. The grid gets finer as the camera comes closer,
 // a bubble that holds one building turns into that building's own pin, and below about 1,000 m every building has its own pin.
-const CELLS = W.cells || [[220, 0], [400, 60], [650, 120], [900, 190], [1300, 260], [1900, 340], [2600, 440], [4000, 600], [6500, 850], [1e9, 1300]];
+const CELLS = W.cells || [[500, 0], [700, 60], [950, 120], [1300, 190], [1900, 260], [2600, 340], [4000, 500], [6500, 800], [1e9, 1300]];
 // the range that splits a bubble: just inside the next finer grid
 const finerRange = cell => { const i = CELLS.findIndex(x => x[1] === cell); return i > 0 ? Math.max(190, CELLS[i - 1][0] * .8) : 650; }; let lastCell = 0;
 const clusterCell = r => CELLS.find(x => r < x[0])[1];
