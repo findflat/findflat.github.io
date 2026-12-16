@@ -1205,7 +1205,7 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
 });
 /* ---------- sample listings (invented, for demo only) ----------
    Added to buildings that have no real listing so the map isn't empty. Prices are set from the area's
-   price per sq ft and scaled 1.4x to sit near the asking prices on the real listings. ?samples=0 turns them off. */
+   price per sq ft and scaled 1.4x to sit near the asking prices on the real listings. The total is sized to the roughly 32,000 secondary sale listings reported for Hong Kong in September 2026. ?samples=0 turns them off. */
 (function addSamples(){
   try { if (new URLSearchParams(location.search).get('samples') === '0') return; } catch (e) {}
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -1213,9 +1213,10 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
   let id = (typeof PROPERTY_LISTINGS === 'undefined' ? 0 : PROPERTY_LISTINGS.length) + 1;
   BUILDINGS.forEach(b => {
     if (b.listings.length || (b.kind !== 'res' && b.kind !== 'mfsc') || !b.floors || b.pointOnly) return;
-    const base = (AREA_PSF[b.area || b.d] || 12000) * 1.4, n = 2 + Math.floor(rnd() * 3);
+    if (rnd() > .6) return;   // about 4 in 10 buildings have nothing listed
+    const base = (AREA_PSF[b.area || b.d] || 12000) * 1.4, n = 1 + Math.floor(rnd() * 6);
     for (let i = 0; i < n; i++){
-      const mode = i === 0 ? 'buy' : i === 1 ? 'rent' : rnd() < .6 ? 'buy' : 'rent';
+      const mode = rnd() < .75 ? 'buy' : 'rent';
       const size = Math.round(between(330, 1050) / 5) * 5, beds = size < 480 ? 1 : size < 720 ? 2 : size < 1000 ? 3 : 4;
       const fl = Math.floor(between(1, Math.max(2, b.floors - 1))), zone = fl < b.floors / 3 ? 'low' : fl < b.floors * 2 / 3 ? 'mid' : 'high';
       const psf = Math.round(base * (1 + .006 * fl) * between(.92, 1.08) / 10) * 10;
