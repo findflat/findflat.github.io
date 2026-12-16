@@ -2338,7 +2338,7 @@ $('#compass').onclick = () => {
 /* ---------- start ---------- */
 document.querySelectorAll('#lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 applyStatic();
-renderSide();
+if (SCH.items.length) setSchools(true); else renderSide();
 fitLegend();
 window.gm_authFailure = () => { V2.gfail = true; if (!V2.on) openStreetMap(); };
 
