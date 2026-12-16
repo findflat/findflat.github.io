@@ -2180,6 +2180,7 @@ function pickListedBuilding(lat, lng, maxDistance = 10){
     if (d < distance){ distance = d; nearest = b; }
   });
   if (nearest) selectBuilding(nearest.id, false);
+  else if (S.hl || S.sel || $('#unitpop').classList.contains('on')){ hidePop(); S.hl = null; S.sel = null; renderSide(); drawMarkers(); }   // a tap on empty map closes the building box
 }
 /* The 2D map is Google's flat map by default (fast, smooth, same look as the 3D page). If Google refuses it, the Lands Department map takes over. */
 async function ensureG(){
