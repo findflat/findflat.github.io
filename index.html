@@ -664,6 +664,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		print-color-adjust: exact;
 		}
 	}
+  .sample-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#FFF3DC;color:#804707;font-size:11px;font-weight:600}
 </style>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -1200,6 +1201,28 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
     psf:Math.round(entry.price / entry.size)
   });
 });
+/* ---------- sample listings (invented, for demo only) ----------
+   Added to buildings that have no real listing so the map isn't empty. Prices are set from the area's
+   price per sq ft and scaled 1.4x to sit near the asking prices on the real listings. ?samples=0 turns them off. */
+(function addSamples(){
+  try { if (new URLSearchParams(location.search).get('samples') === '0') return; } catch (e) {}
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)], between = (a, c) => a + rnd() * (c - a);
+  let id = (typeof PROPERTY_LISTINGS === 'undefined' ? 0 : PROPERTY_LISTINGS.length) + 1;
+  BUILDINGS.forEach(b => {
+    if (b.listings.length || (b.kind !== 'res' && b.kind !== 'mfsc') || !b.floors || b.pointOnly) return;
+    const base = (AREA_PSF[b.area || b.d] || 12000) * 1.4, n = 2 + Math.floor(rnd() * 3);
+    for (let i = 0; i < n; i++){
+      const mode = i === 0 ? 'buy' : i === 1 ? 'rent' : rnd() < .6 ? 'buy' : 'rent';
+      const size = Math.round(between(330, 1050) / 5) * 5, beds = size < 480 ? 1 : size < 720 ? 2 : size < 1000 ? 3 : 4;
+      const fl = Math.floor(between(1, Math.max(2, b.floors - 1))), zone = fl < b.floors / 3 ? 'low' : fl < b.floors * 2 / 3 ? 'mid' : 'high';
+      const psf = Math.round(base * (1 + .006 * fl) * between(.92, 1.08) / 10) * 10;
+      const total = mode === 'buy' ? Math.round(psf * size / 1e4) * 1e4 : Math.round(psf * size / 520 / 500) * 500;
+      b.listings.push({sample:true, mode, size, beds, zone, zoneOnly:true, flat:'ABCDEF'[Math.floor(rnd() * 6)], id:id++, b:b.id, kind:'res',
+        price:mode === 'buy' ? total / 1e6 : total, psf:mode === 'buy' ? psf : Math.round(total / size)});
+    }
+  });
+})();
 const LISTED_BUILDINGS = BUILDINGS.filter(b => b.listings.length);
 const LMAP = new Map(); LISTED_BUILDINGS.forEach(b => b.listings.forEach(l => LMAP.set(l.id, l)));
 const byId = id => LMAP.get(id);
@@ -1271,11 +1294,12 @@ const fmtShort = l => l.mode === 'buy' ? (isZh() ? `$${zh(wan(l.price))}` : `$${
 const fTxt = b => `${b.fEst ? '~' : ''}${b.floors} ${T('floors', '層')}`, hTxt = b => `${b.hEst ? '~' : ''}${b.height} ${T('m', '米')}`, estNote = b => (b.fEst || b.hEst) ? `<span class="badge zone">${b.fEst ? T('Floors est.', '層數為估算') : T('Height est.', '高度為估算')}</span>` : '';
 const flatTxt = l => l.flat ? T('Flat ' + l.flat, l.flat + '室') : '';
 const listingPosition = l => [floorText(l), flatTxt(l)].filter(Boolean).join(' · ');
-const listingSource = l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.provider === 'gpa' ? T('Government Property Agency listing', '政府產業署盤源') : T('Listing and photos at Centaline', '到中原地產查看盤源及相片')}</a>`;
+const SAMPLE_TXT = () => T('Sample listing, not a real flat', '示範盤源，並非真實單位');
+const listingSource = l => l.sample ? `<span class="sample-tag">${SAMPLE_TXT()}</span>` : `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.provider === 'gpa' ? T('Government Property Agency listing', '政府產業署盤源') : T('Listing and photos at Centaline', '到中原地產查看盤源及相片')}</a>`;
 const floorLab = lab => T(lab + '/F', lab + '樓');
 const zoneTxt = z => T(ZONES[z][0], ZONES[z][1]);
 const floorText = l => l.floor == null ? (l.zoneOnly ? zoneTxt(l.zone) : '') : floorLab(l.floor);
-const listingDate = l => l.updated ? `${T('Updated', '更新日期')} ${l.updated}` : `${T('Checked', '查閱日期')} ${l.checked}`;
+const listingDate = l => l.sample ? T('Sample', '示範') : l.updated ? `${T('Updated', '更新日期')} ${l.updated}` : `${T('Checked', '查閱日期')} ${l.checked}`;
 function zoneRange(b, z){ const [, , a, c] = ZONES[z]; return [Math.floor(b.floors * a), Math.max(Math.floor(b.floors * a), Math.ceil(b.floors * c) - 1)]; }
 // Floor lines and unit pins use one fixed height (the building's own ground level, in metres above sea level, plus the floor height), so every floor is level.
 // Measuring from Google's ground model made lines tilt wherever the ground under a tower slopes or steps (podiums, hillsides).
@@ -1341,7 +1365,7 @@ const VL = {n:30}; let vlCam = null, vlT = 0;
 function inViewList(c){
   const R = Math.max(140, c.range * .75), out = [];
   LISTED_BUILDINGS.forEach(b => { if (b.lat == null || (S.portalArea && b.area !== S.portalArea)) return; const d = dist(c, b); if (!S.portalArea && d > R) return; const v = vis(b); for (let i = 0; i < v.length; i++) out.push({l:v[i], d}); });
-  const key = {near:o => o.d, plo:o => o.l.price, phi:o => -o.l.price, sz:o => -o.l.size, psf:o => o.l.mode === 'buy' ? o.l.psf : o.l.price / o.l.size, nw:o => -Date.parse(o.l.updated || o.l.checked)}[F.sort] || (o => o.d);
+  const key = {near:o => o.d, plo:o => o.l.price, phi:o => -o.l.price, sz:o => -o.l.size, psf:o => o.l.mode === 'buy' ? o.l.psf : o.l.price / o.l.size, nw:o => -Date.parse(o.l.updated || o.l.checked || 0)}[F.sort] || (o => o.d);
   out.forEach(o => o.k = key(o));
   return out.sort((x, y) => ((y.l.b === S.hl) - (x.l.b === S.hl)) || x.k - y.k || x.d - y.d);
 }
@@ -1354,7 +1378,7 @@ function vcard(l){
     <span class="pr">${fmtPrice(l)}</span><span class="vb">${bTitle(b)}</span>
     <span class="fl">${facts.filter(Boolean).join(' · ')}</span>
   </button><div class="listing-meta"><span>${listingDate(l)}</span>
-    <a href="${l.url}" target="_blank" rel="noopener noreferrer">${source} ↗</a></div></article>`;
+    ${l.sample ? `<span class="sample-tag">${SAMPLE_TXT()}</span>` : `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${source} ↗</a>`}</div></article>`;
 }
 function renderInView(c){
   const el = $('#vlist'); if (!el) return;
@@ -1643,7 +1667,7 @@ function buildingPin(b, selected){
     const amount = new Intl.NumberFormat('en-HK', {maximumFractionDigits:3});
     const range = low === high ? amount.format(low / scale) : `${amount.format(low / scale)}–${amount.format(high / scale)}`;
     const asking = `$${range}${suffix}`;
-    label = prices.length ? `${T('Ask', '叫價')} ${asking}` : T('Price unavailable', '未有叫價');
+    label = prices.length ? `${vis(b).every(l => l.sample) ? T('Sample', '示範') : T('Ask', '叫價')} ${asking}` : T('Price unavailable', '未有叫價');
     description = prices.length ? `${T('Asking price', '叫價')} · HK${asking}` : label;
   }
   const w = Math.max(50, label.length * 8 + 16), h = 32, x = w / 2;
