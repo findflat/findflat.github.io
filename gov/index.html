@@ -819,6 +819,8 @@ html body.full #fstrip{display:none}
 #viewbar button{border:0;background:#fff;color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:700;font-size:12.5px;white-space:nowrap}
 #mapmsg{position:absolute;inset:auto 16px 16px auto;max-width:360px;background:#fff;border-radius:12px;padding:12px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.15);display:none;z-index:6}
 #mapmsg.on{display:block}
+#mapmsg{padding-right:34px}
+#mapmsg .mclose{position:absolute;top:2px;right:4px;border:0;background:none;font-size:22px;line-height:1;color:#5B6B6E;cursor:pointer;padding:6px 9px}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#3A4A4D;font-weight:600;font-size:14px;pointer-events:none}
 @media (max-width:860px){
   body{overflow:auto;display:block}
@@ -1635,7 +1637,9 @@ const FACADE = 22; const fac = b => b.facade || FACADE; // metres from tower cen
 /* ---------- 3D map ---------- */
 let map3d = null, G = {}, markers = new Map(), bMarkers = new Map();
 const V2 = {on:false, eng:null, map:null, g:null, lab:null, pins:new Map(), sch:[], hl:null, me:null, mode:null, prev:null, ok:0, err:0, busy:false, tw:0, gfail:false};
-function msg(t){ const m = $('#mapmsg'); m.innerHTML = t; m.classList.add('on'); }
+function msg(t){ const m = $('#mapmsg'); m.innerHTML = t + `<button type="button" class="mclose" aria-label="${T('Close', '關閉')}">×</button>`; m.classList.add('on'); }
+const closeMsg = () => { clearTimeout(SCH.t); $('#mapmsg').classList.remove('on'); };
+$('#mapmsg').addEventListener('click', e => { if (e.target.closest('.mclose')) closeMsg(); });
 function cam(o, ms){
   if (V2.on && V2.eng){
     const c = o.center; M2.fly(c.lat, c.lng, m2zoom(o.range || 800, c.lat), Math.min(2200, ms || 1800));
@@ -1933,7 +1937,7 @@ function goSchool(id, fly){
   const s = SCH.items.find(x => x.id === id); if (!s) return;
   const box = $('#mapmsg'), both = s.bnd && s.bnd.src === 2, src = T(both ? 'schoolbanding.com and hktutorlink.hk' : 'hktutorlink.hk', both ? 'schoolbanding.com 及 hktutorlink.hk' : 'hktutorlink.hk');
   msg(`<b>${schName(s)}</b><br><span style="color:#5B6B6E">${schKindTxt(s)}${s.bnd ? ` · <b>${bandTxt(s)}</b>` : ''}${s.floors ? ' · ' + T(`${s.floors} storey${s.floors === 1 ? '' : 's'} · ${s.height} m`, `${s.floors}層 · ${s.height}米`) : ''}<br>${[bi(s.fin), bi(s.gen), bi(s.rel)].filter(Boolean).join(' · ')}${s.dist ? ' · ' + distTxt(s.dist) : ''}${s.bnd ? `<br><i>${T(`Unofficial estimate (${s.bnd.y}) from ${src}. The Education Bureau does not publish school bands.`, `非官方估算（${s.bnd.y}），資料來自 ${src}。教育局並不公佈學校組別。`)}</i>` : ''}<br><i>${T('School details from the Education Bureau school list.', '學校資料來自教育局學校名單。')}</i></span>`);
-  clearTimeout(SCH.t); SCH.t = setTimeout(() => box.classList.remove('on'), 8000);
+  clearTimeout(SCH.t);   // stays until the map or the × is tapped
   if (fly !== false) cam({center:{lat:s.lat, lng:s.lng, altitude:s.height * .4}, range:Math.max(170, s.height * 4), tilt:keepTilt(62), heading:keepHeading(28)}, 1500);
 }
 function drawSchLegend(){
@@ -2189,7 +2193,7 @@ async function ensureG(){
     const c = camNow() || {lat:AREA.lat, lng:AREA.lng, range:OVERVIEW.range};
     const el = $('#map2dg'); document.body.classList.add('eg');
     V2.g = new lib.Map(el, {center:{lat:c.lat, lng:c.lng}, zoom:m2zoom(c.range, c.lat), mapId:'DEMO_MAP_ID', disableDefaultUI:true, gestureHandling:'greedy', clickableIcons:false, isFractionalZoomEnabled:true, minZoom:10, maxZoom:20, keyboardShortcuts:false, backgroundColor:'#e9edf0'});
-    V2.g.addListener('click', e => { if (e && e.latLng) pickListedBuilding(e.latLng.lat(), e.latLng.lng()); });
+    V2.g.addListener('click', e => { closeMsg(); if (e && e.latLng) pickListedBuilding(e.latLng.lat(), e.latLng.lng()); });
     el.addEventListener('pointerdown', () => { V2.tw++; }, {passive:true});   // touching the map stops any fly-to in progress
     V2.g.addListener('tilesloaded', () => { V2.gloaded = true; });
     V2.g.addListener('idle', moved2D);
@@ -2246,7 +2250,7 @@ function ensure2D(){
   base.on('tileload', () => { V2.ok++; });
   base.on('tileerror', () => { if (++V2.err === 6 && !V2.ok) msg(T('<b>The street map tiles didn\'t load.</b> The Lands Department map service may be busy. You can still browse listings.', '<b>街道地圖未能載入。</b>地政總署的地圖服務可能繁忙，你仍可瀏覽盤源。')); });
   base.addTo(m); V2.lab = labelLayer().addTo(m);
-  m.on('click', e => pickListedBuilding(e.latlng.lat, e.latlng.lng));
+  m.on('click', e => { closeMsg(); pickListedBuilding(e.latlng.lat, e.latlng.lng); });
   m.on('moveend', moved2D);
   try { new ResizeObserver(() => { if (V2.map) V2.map.invalidateSize(); }).observe($('#mapwrap')); } catch (e) {}
   return true;
@@ -2435,6 +2439,7 @@ async function init(){
     $('#map').innerHTML = ''; $('#map').append(map3d.el); await map3d.start();
     if (!map3d.tilesOk && !window.__govNoFallback) return openStreetMap();
     map3d.addEventListener('gmp-click', e => {
+      closeMsg();
       const p = e.position; if (!p) return;
       const pt = {lat:typeof p.lat === 'function' ? p.lat() : p.lat, lng:typeof p.lng === 'function' ? p.lng() : p.lng};
       pickListedBuilding(pt.lat, pt.lng, 6);
