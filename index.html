@@ -1459,11 +1459,7 @@ function portalLinks(){
   }
   const houseScope = T(...HOUSE730_REGIONS[houseRegion]);
   const houseRoute = houseRegion ? `hk0${houseRegion}t1/` : 't1/';
-  return `<section class="portal-links" aria-label="${T('Property portals', '地產網站')}">
-    <b>${mode === 'rent' ? T('More rentals on property portals','到地產網站查看更多租盤') : T('More homes for sale on property portals','到地產網站查看更多售盤')}</b>
-    <div><a href="https://www.28hse.com/en/${mode}/apartment${route}" target="_blank" rel="noopener noreferrer">28Hse · ${label}</a>
-    <a href="https://www.house730.com/en-us/${mode}/${houseRoute}" target="_blank" rel="noopener noreferrer">House730 · ${houseScope}</a></div>
-  </section>`;
+  return '';  // portal link-out section removed
 }
 function renderHome(){
   if (S.area) return renderArea();
