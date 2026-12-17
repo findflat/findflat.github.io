@@ -810,6 +810,9 @@ html body.full #fstrip{display:none}
 #mapwrap{position:relative;min-height:0;background:#cfd8dc}
 #map{position:absolute;inset:0}
 #map gmp-map-3d{width:100%;height:100%;display:block}
+/* a tapped pin keeps keyboard focus, and the browser draws a black focus box around it while the camera moves */
+#map gmp-map-3d,#map gmp-map-3d *,#map gmp-marker-3d-interactive,#map gmp-polyline-3d{outline:none !important}
+#map gmp-marker-3d-interactive:focus,#map gmp-marker-3d-interactive:focus-visible{outline:none !important;box-shadow:none !important}
 .mapctl{position:absolute;left:16px;top:16px;display:flex;gap:8px;z-index:5}
 .mapctl button{background:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .mapctl button.on{background:var(--ink);color:#fff}
@@ -2009,17 +2012,18 @@ function drawMarkers(){
 
 /* ---------- actions ---------- */
 // fly === false (a click on the map itself) leaves the camera exactly where it is
+const dropFocus = () => { try { const a = document.activeElement; if (a && a !== document.body && /^gmp-/i.test(a.localName)) a.blur(); } catch (e) {} };
 function selectBuilding(id, fly){
   const b = bld(id); if (!b || !vis(b).length) return;
   if (S.portalArea && b.area !== S.portalArea) S.portalArea = null;
-  S.area = null; S.b = null; S.sel = null; S.hl = id; exitView(false); hidePop();
+  dropFocus(); S.area = null; S.b = null; S.sel = null; S.hl = id; exitView(false); hidePop();
   renderSide(); drawMarkers(); showBldPop(id);
   if (fly !== false) cam(buildingCam(b));
   document.querySelector('aside').scrollTop = 0;
 }
 function selectListing(id, fly){
   const l = byId(id); if (!l) return;
-  S.area = null; S.b = null; S.hl = l.b; S.sel = id; exitView(false); renderSide(); drawMarkers(); showPop(id);
+  dropFocus(); S.area = null; S.b = null; S.hl = l.b; S.sel = id; exitView(false); renderSide(); drawMarkers(); showPop(id);
   const card = document.querySelector(`.vc[data-l="${id}"]`); if (card) card.scrollIntoView({block:'nearest', behavior:'smooth'});
   if (fly && bld(l.b).lat != null){ const b = bld(l.b); cam(buildingCam(b)); }
 }
