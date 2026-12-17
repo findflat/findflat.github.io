@@ -1975,11 +1975,26 @@ function repositionPins(){
   if (!S.b) return; const b = bld(S.b);
   vis(b).forEach(l => { const m = markers.get(l.id); if (!m) return; const p = unitPinPos(b, l); try { m.position = {lat:p.lat, lng:p.lng, altitude:listingAlt(l) + (absMode() ? gAlt(b) : 0)}; } catch (e) {} });
 }
+// Selecting a building outlines every listed unit at its own level (one ring per level and mode); the chosen unit's ring is thicker and amber.
+function drawUnitRings(){
+  const b = S.hl ? bld(S.hl) : null; if (!b || b.pointOnly || !(b.ringM || b.band) || !b.floors) return;
+  const seen = new Map();
+  vis(b).forEach(l => {
+    const alt = listingAlt(l), key = Math.round(alt * 10) + l.mode, sel = S.sel === l.id, cur = seen.get(key);
+    if (!cur || (sel && !cur.sel)) seen.set(key, {alt, mode:l.mode, sel});
+  });
+  let n = 0;
+  [...seen.values()].sort((x, y) => x.sel - y.sel).forEach(r => {
+    if (++n > 60) return;
+    ringAt(b, r.alt, r.sel ? 'rgba(240,162,58,1)' : r.mode === 'buy' ? 'rgba(14,106,115,.9)' : 'rgba(47,111,176,.9)', r.sel ? 9 : 4, r.sel);
+  });
+}
 function drawMarkers(){
   if (V2.on){ clearMarkers(); bands.forEach(x => x.remove()); bands = []; draw2dPins(); draw2dSel(); return; }
   if (!map3d || !PINS.ready) return;
   clearMarkers(); bands.forEach(x => x.remove()); bands = []; drawBuildingMarkers();
-  if (!S.b) return; pinHd = camHeading();
+  if (!S.b){ drawUnitRings(); return; }
+  pinHd = camHeading();
   const b = bld(S.b);
   vis(b).filter(l => l.zoneOnly).forEach(l => {
     const sel = S.sel === l.id, alt = listingAlt(l);
