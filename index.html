@@ -965,6 +965,25 @@ body.v2d #btnLabels,body.v2d #btnCtrl{display:none}
 #compass svg{width:44px;height:44px;display:block}
 #attr2d{position:absolute;right:62px;bottom:2px;z-index:4;display:none;font-size:10.5px;color:#34484C;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px 6px 0 0;pointer-events:none;white-space:nowrap}
 body.v2d #attr2d{display:block}
+/* finish pass: one small corner radius, hairline borders, flat shadows and plain type weights instead of pills and glow */
+:root{--r:6px}
+.mapctl button{border-radius:6px;padding:8px 12px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.mapctl button.sw{color:var(--ink)}
+.mapctl button.sw.on{background:var(--ink);color:#fff}
+.sw em{font-weight:500}
+#btnFull,#btnLoc,#btnGuide,#legTab{border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+body.nolegend #legTab{border-radius:0 6px 6px 0}
+#heatleg,#schleg,#pinload{border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.25);background:rgba(255,255,255,.97)}
+#unitpop{border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#unitpop .px{border-radius:6px}
+.fb,.chip,.lang,.signin,.search,.fstrip,.more,.fpanel,.ucard,.ecard{border-radius:6px}
+.lang button{border-radius:4px}
+.ucard .acts a,.ecard .cnt,.brow strong{border-radius:5px}
+.ucard .pr{font-weight:700;font-variant-numeric:tabular-nums}
+.ucard.vc .vb{font-weight:600;font-size:14px;color:var(--ink);margin-top:2px}
+.ucard.vc .fl{font-weight:400;font-size:13px;color:var(--ink2);margin-top:3px}
+.listing-meta span:empty{display:none}
+.sample-tag{border-radius:3px;background:none;border:1px solid #E3D3AE;color:#7A5A1A;padding:1px 6px;font-weight:500}
 </style>
 <link rel="stylesheet" href="site.css?v=1">
 </head>
@@ -1305,7 +1324,7 @@ const listingSource = l => l.sample ? `<span class="sample-tag">${SAMPLE_TXT()}<
 const floorLab = lab => T(lab + '/F', lab + '樓');
 const zoneTxt = z => T(ZONES[z][0], ZONES[z][1]);
 const floorText = l => l.floor == null ? (l.zoneOnly ? zoneTxt(l.zone) : '') : floorLab(l.floor);
-const listingDate = l => l.sample ? T('Sample', '示範') : l.updated ? `${T('Updated', '更新日期')} ${l.updated}` : `${T('Checked', '查閱日期')} ${l.checked}`;
+const listingDate = l => l.sample ? '' : l.updated ? `${T('Updated', '更新日期')} ${l.updated}` : `${T('Checked', '查閱日期')} ${l.checked}`;
 function zoneRange(b, z){ const [, , a, c] = ZONES[z]; return [Math.floor(b.floors * a), Math.max(Math.floor(b.floors * a), Math.ceil(b.floors * c) - 1)]; }
 // Floor lines and unit pins use one fixed height (the building's own ground level, in metres above sea level, plus the floor height), so every floor is level.
 // Measuring from Google's ground model made lines tilt wherever the ground under a tower slopes or steps (podiums, hillsides).
@@ -2132,6 +2151,7 @@ function fitLegend(){
 }
 function syncLegTab(){ const off = document.body.classList.contains('nolegend'), t = off ? T('Show legend', '顯示圖例') : T('Hide legend', '隱藏圖例'), b = document.getElementById('legTab'); if (b){ b.textContent = off ? '\u00bb' : '\u00ab'; b.title = t; b.setAttribute('aria-label', t); } }
 $('#legTab').onclick = () => { document.body.classList.toggle('nolegend'); syncLegTab(); fitLegend(); };
+if (window.matchMedia && matchMedia('(max-width:860px)').matches){ document.body.classList.add('nolegend'); syncLegTab(); }   // on a phone the legends start folded away so the map is visible
 try { new ResizeObserver(fitLegend).observe($('#mapwrap')); } catch (e) { window.addEventListener('resize', fitLegend); }
 try { new MutationObserver(fitLegend).observe($('#heatleg'), {childList:true}); new ResizeObserver(fitLegend).observe($('.mapctl')); } catch (e) {}
 $('#btnCtrl').onclick = () => { ctrlSign = -ctrlSign; try { localStorage.setItem('lotline-ctrl-sign', String(ctrlSign)); } catch (e) {} syncCtrlBtn(); };
