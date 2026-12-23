@@ -2578,6 +2578,87 @@ const GOV = (() => {
       const cc = sc.screenSpaceCameraController; cc.minimumZoomDistance = 35; cc.maximumZoomDistance = 40000;
       cc.tiltEventTypes = [C.CameraEventType.RIGHT_DRAG, C.CameraEventType.PINCH];   // Ctrl + drag is handled by the page, the same as on the Google edition
       this._set(this._init);
+      /* Touch gestures in the Google Maps manner. One finger drags the map (a bit faster than the finger) and it glides on release;
+         pinch zooms about the fingers, twist turns, and two fingers moved up or down tilt. The mouse keeps Cesium's own controls. */
+      {
+        const el = this.el, pts = new Map(), PAN = 1.35, ZOOM = 1.3;
+        let cam = null, raf = 0, glide = 0, trail = [], two = null, moved = false, pinched = false;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rd = d => d * Math.PI / 180;
+        const cesiumOn = on => { cc.enableRotate = cc.enableTranslate = cc.enableZoom = cc.enableTilt = cc.enableLook = on; };
+        const grab = () => { const c = this._centre(); return c && {lat:c.lat, lng:c.lng, range:c.range, heading:this.heading, tilt:this.tilt}; };
+        const apply = () => { raf = 0; if (cam) this._set({center:{lat:cam.lat, lng:cam.lng, altitude:0}, range:cam.range, heading:cam.heading, tilt:cam.tilt}); };
+        const queue = () => { if (!raf) raf = requestAnimationFrame(apply); };
+        // shift the view as if the ground under the screen centre were dragged by (dx, dy) pixels
+        const pan = (dx, dy) => {
+          const m = 2 * cam.range * Math.tan(V.camera.frustum.fovy / 2) / (V.canvas.clientHeight || 1), h = rd(cam.heading);
+          const f = dy * m / Math.max(.4, Math.cos(rd(cam.tilt))), r = -dx * m;
+          cam.lat = clamp(cam.lat + (f * Math.cos(h) - r * Math.sin(h)) / 111320, 22.1, 22.6);
+          cam.lng = clamp(cam.lng + (f * Math.sin(h) + r * Math.cos(h)) / (111320 * Math.cos(rd(cam.lat))), 113.8, 114.5);
+        };
+        const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
+        this._stopGlide = stopGlide;
+        const pair = () => { const [a, b] = [...pts.values()]; return {d:Math.hypot(b.x - a.x, b.y - a.y) || 1, ang:Math.atan2(b.y - a.y, b.x - a.x), x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, a, b}; };
+        const down = e => {
+          if (e.pointerType !== 'touch'){ cesiumOn(true); return; }
+          if (e.target !== V.canvas) return;
+          cesiumOn(false); stopGlide(); V.camera.cancelFlight();
+          if (e.isPrimary) pts.clear();   // a finger whose lift was never reported must not stay behind
+          pts.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t:e.timeStamp});
+          cam = grab(); trail = [];
+          if (pts.size === 1){ moved = false; pinched = false; two = null; }
+          if (pts.size === 2){ pinched = true; moved = true; pts.forEach(p => { p.x0 = p.x; p.y0 = p.y; }); const q = pair(); two = {d:q.d, ang:q.ang, kind:''}; }
+        };
+        const move = e => {
+          const p = pts.get(e.pointerId); if (!p || !cam) return;
+          if (pts.size === 1){
+            if (!moved && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 6) return;   // a tap stays a tap
+            moved = true;
+            const dx = e.clientX - p.x, dy = e.clientY - p.y;
+            trail.push({t:e.timeStamp, dt:Math.max(1, e.timeStamp - p.t), dx, dy}); trail = trail.filter(s => e.timeStamp - s.t < 90);
+            p.x = e.clientX; p.y = e.clientY; p.t = e.timeStamp;
+            pan(dx * PAN, dy * PAN); queue();
+            return;
+          }
+          const was = pair(); p.x = e.clientX; p.y = e.clientY; const now = pair();
+          if (!two.kind){
+            const a = now.a, b = now.b, ax = a.x - a.x0, ay = a.y - a.y0, bx = b.x - b.x0, by = b.y - b.y0;
+            const am = Math.hypot(ax, ay), bm = Math.hypot(bx, by);
+            if (!(am > 8 && bm > 8) && Math.max(am, bm) < 30) return;
+            two.kind = ay * by > 0 && Math.abs(ay) > Math.abs(ax) && Math.abs(by) > Math.abs(bx) && Math.abs(Math.sin(two.ang)) < .7 && Math.abs(now.d - two.d) < .15 * two.d ? 'tilt' : 'zoom';
+          }
+          if (two.kind === 'tilt'){ cam.tilt = clamp(cam.tilt - (now.y - was.y) * .4, 0, 75); queue(); return; }
+          const range = clamp(cam.range * Math.pow(was.d / now.d, ZOOM), 35, 40000), k = range / cam.range;
+          const box = V.canvas.getBoundingClientRect(), sx = now.x - box.left - box.width / 2, sy = now.y - box.top - box.height / 2;
+          pan(-sx * (1 - k), -sy * (1 - k)); cam.range = range;
+          pan((now.x - was.x) * PAN, (now.y - was.y) * PAN);
+          let turn = (now.ang - was.ang) * 180 / Math.PI; turn = ((turn + 540) % 360) - 180;
+          cam.heading = (cam.heading - turn + 360) % 360;
+          queue();
+        };
+        const up = e => {
+          if (!pts.delete(e.pointerId)) return;
+          if (pts.size === 1){ const p = [...pts.values()][0]; p.t = e.timeStamp; two = null; cam = grab(); trail = []; return; }
+          if (pts.size) return;
+          if (raf){ cancelAnimationFrame(raf); apply(); }
+          if (e.type !== 'pointerup' || pinched || !moved || !trail.length || e.timeStamp - trail[trail.length - 1].t > 60) return;
+          const time = trail.reduce((s, q) => s + q.dt, 0);
+          let vx = trail.reduce((s, q) => s + q.dx, 0) / time, vy = trail.reduce((s, q) => s + q.dy, 0) / time, last = performance.now();
+          const speed = Math.hypot(vx, vy); if (speed < .15) return;
+          if (speed > 3){ vx *= 3 / speed; vy *= 3 / speed; }
+          const step = t => {
+            const dt = clamp(t - last, 0, 50); last = t;
+            pan(vx * dt * PAN, vy * dt * PAN); apply();
+            const fade = Math.exp(-dt / 325); vx *= fade; vy *= fade;
+            glide = Math.hypot(vx, vy) > .02 ? requestAnimationFrame(step) : 0;
+          };
+          glide = requestAnimationFrame(step);
+        };
+        el.addEventListener('pointerdown', down, true);
+        window.addEventListener('pointermove', move, true);
+        window.addEventListener('pointerup', up, true);
+        window.addEventListener('pointercancel', up, true);
+        el.addEventListener('wheel', () => { stopGlide(); cesiumOn(true); }, {capture:true, passive:true});
+      }
       try { new ResizeObserver(() => { try { V.resize(); sc.requestRender(); } catch (e) {} }).observe(this.el); } catch (e) {}
       const h = new C.ScreenSpaceEventHandler(V.canvas);
       h.setInputAction(m => {
@@ -2640,7 +2721,7 @@ const GOV = (() => {
       cam.cancelFlight(); cam.lookAt(C.Cartesian3.fromDegrees(f.lng, f.lat, f.alt), this._hpr(f)); cam.lookAtTransform(C.Matrix4.IDENTITY); this.v.scene.requestRender();
     }
     flyCameraTo(o){
-      if (!this.v) return; const e = o.endCamera || {}, f = this._full(e), ms = o.durationMillis == null ? 1800 : o.durationMillis;
+      if (!this.v) return; if (this._stopGlide) this._stopGlide(); const e = o.endCamera || {}, f = this._full(e), ms = o.durationMillis == null ? 1800 : o.durationMillis;
       this.v.camera.flyToBoundingSphere(new C.BoundingSphere(C.Cartesian3.fromDegrees(f.lng, f.lat, f.alt), 0), {offset:this._hpr(f), duration:Math.max(.01, ms / 1000), easingFunction:C.EasingFunction.QUADRATIC_IN_OUT});
     }
     stopCameraAnimation(){ try { this.v.camera.cancelFlight(); } catch (e) {} }
