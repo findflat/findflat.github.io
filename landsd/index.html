@@ -2572,6 +2572,8 @@ const GOV = (() => {
       const V = this.v = new C.Viewer(this.el, {baseLayer:base, baseLayerPicker:false, geocoder:false, homeButton:false, sceneModePicker:false, navigationHelpButton:false, animation:false, timeline:false,
         fullscreenButton:false, infoBox:false, selectionIndicator:false, vrButton:false, scene3DOnly:true, requestRenderMode:true, maximumRenderTimeChange:Infinity, shouldAnimate:false});
       V.cesiumWidget.creditContainer.style.display = 'none';
+      V.useBrowserRecommendedResolution = false; V.resolutionScale = Math.min(1, 2 / (window.devicePixelRatio || 1));
+      V.scene.globe.maximumScreenSpaceError = 1.5;
       const sc = V.scene; sc.globe.showGroundAtmosphere = false; sc.globe.enableLighting = false; try { sc.highDynamicRange = false; sc.fog.enabled = false; } catch (e) {}
       const cc = sc.screenSpaceCameraController; cc.minimumZoomDistance = 35; cc.maximumZoomDistance = 40000;
       cc.tiltEventTypes = [C.CameraEventType.RIGHT_DRAG, C.CameraEventType.PINCH];   // Ctrl + drag is handled by the page, the same as on the Google edition
@@ -2597,7 +2599,7 @@ const GOV = (() => {
       if (!GOV_KEY){ this.tileErr = 'no key'; this._steady(true); return; }
       for (const u of GOV_TILESETS){
         try {
-          const ts = await C_.Cesium3DTileset.fromUrl(u + '?key=' + encodeURIComponent(GOV_KEY), {maximumScreenSpaceError:mobile ? 24 : 16, dynamicScreenSpaceError:true, cacheBytes:(mobile ? 160 : 400) * 1048576, maximumCacheOverflowBytes:(mobile ? 96 : 200) * 1048576});
+          const ts = await C_.Cesium3DTileset.fromUrl(u + '?key=' + encodeURIComponent(GOV_KEY), {maximumScreenSpaceError:12, dynamicScreenSpaceError:false, cacheBytes:(mobile ? 256 : 512) * 1048576, maximumCacheOverflowBytes:(mobile ? 160 : 256) * 1048576});
           V.scene.primitives.add(ts); this._ts = ts; this.tilesOk = true; this.tileUrl = u;
           ts.allTilesLoaded.addEventListener(() => { this._steady(true); this._wait = false; V.scene.requestRender(); });
           ts.tileFailed.addEventListener(e => { this.tileErr = String(e && e.message || 'tile failed'); });
