@@ -998,6 +998,14 @@ body.nolegend #legTab{border-radius:0 6px 6px 0}
 #places .minor{font-size:12.5px}
 #places .mtr{font-size:11.5px;padding:1px 6px 1px 5px;border-radius:4px;background:rgba(255,255,255,.93);color:#1E2A2B;text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 #places .mtr::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:2px;background:#C8102E}
+#places .poi{font-size:11px;font-weight:600;padding-left:12px;text-shadow:-1px -1px 0 #10252B,1px -1px 0 #10252B,-1px 1px 0 #10252B,1px 1px 0 #10252B}
+#places .poi::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:1.5px solid #fff;box-sizing:border-box;background:#8E9AA0}
+#places .park::before{background:#2E9E5B}#places .hosp::before{background:#E5484D}#places .mall::before{background:#3B82F6}#places .see::before{background:#9B59D0}
+#places .road{font-size:11px;font-weight:600;text-shadow:-1px -1px 0 #222,1px -1px 0 #222,-1px 1px 0 #222,1px 1px 0 #222}
+#places .big{color:#FFE9A8;font-size:11.5px}
+#osm{position:absolute;right:62px;bottom:38px;z-index:5;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.82);color:#34484C;font-size:9px}
+#osm a{color:inherit}
+body.v2d #osm{display:none}
 #places .major,#places .minor{text-shadow:-1px -1px 0 #10252B,1px -1px 0 #10252B,-1px 1px 0 #10252B,1px 1px 0 #10252B,0 0 6px rgba(0,0,0,.9)}
 #load3d{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:40px;z-index:7;padding:5px 12px;border-radius:6px;background:rgba(30,42,43,.88);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
 #load3d.on{display:block}
@@ -1028,7 +1036,7 @@ body.nolegend #legTab{border-radius:0 6px 6px 0}
     <button id="btnLoc" title="我的位置" aria-label="我的位置"></button>
     <button id="btnGuide" title="地圖操作指南" aria-label="地圖操作指南"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
     <button id="compass" title="指南針" aria-label="指南針"></button>
-    <div id="attr2d"></div><div id="attrgov"></div><div id="load3d"></div>
+    <div id="attr2d"></div><div id="attrgov"></div><div id="load3d"></div><div id="osm"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
     <a id="lsd" href="https://api.portal.hkmapservice.gov.hk/disclaimer" target="_blank" rel="noopener noreferrer"><img src="https://api.hkmapservice.gov.hk/mapapi/landsdlogo.jpg" alt="地政總署 Lands Department"><span>地圖由地政總署提供 · 航空照片由地政總署提供<br>Map and Aerial Photograph from Lands Department</span></a>
     <button id="btnFull" title="全屏顯示地圖" aria-label="全屏顯示地圖"></button>
     <div id="legwrap"><div id="legbody"><div id="schleg"></div><div id="heatleg"></div></div><button id="legTab" aria-label="隱藏圖例" title="隱藏圖例">«</button></div>
@@ -2602,26 +2610,131 @@ setInterval(() => {
   OUT.last = key;
   districtsNear(c, Math.max(500, c.range * .8)).forEach(loadOutlines);
 }, 400);
-/* ---------- place names on the 3D map ----------
-   The Lands Department 3D model has no names on it, so suburbs and MTR stations are drawn over it here. Suburb positions are approximate
-   (placed by hand). MTR station positions come from the open-source hkbus transit data (github.com/hkbus/hk-bus-crawling).
-   Bigger places show from far away, the rest as you come closer. */
+/* ---------- names on the 3D map ----------
+   The Lands Department 3D model carries no names, so they are drawn over it here: streets (along the road), parks, hospitals, malls,
+   attractions and neighbourhoods from OpenStreetMap (served free by OpenFreeMap), plus the main suburbs and MTR stations listed below,
+   which also stand in if OpenStreetMap can't be reached. Suburb positions are approximate (placed by hand); station positions come from
+   the open-source hkbus transit data (github.com/hkbus/hk-bus-crawling). Nothing is fetched until the 3D map is on screen. */
+(()=>{function l(e,t){this.x=e,this.y=t}l.prototype={clone(){return new l(this.x,this.y)},add(e){return this.clone()._add(e)},sub(e){return this.clone()._sub(e)},multByPoint(e){return this.clone()._multByPoint(e)},divByPoint(e){return this.clone()._divByPoint(e)},mult(e){return this.clone()._mult(e)},div(e){return this.clone()._div(e)},rotate(e){return this.clone()._rotate(e)},rotateAround(e,t){return this.clone()._rotateAround(e,t)},matMult(e){return this.clone()._matMult(e)},unit(){return this.clone()._unit()},perp(){return this.clone()._perp()},round(){return this.clone()._round()},mag(){return Math.sqrt(this.x*this.x+this.y*this.y)},equals(e){return this.x===e.x&&this.y===e.y},dist(e){return Math.sqrt(this.distSqr(e))},distSqr(e){let t=e.x-this.x,i=e.y-this.y;return t*t+i*i},angle(){return Math.atan2(this.y,this.x)},angleTo(e){return Math.atan2(this.y-e.y,this.x-e.x)},angleWith(e){return this.angleWithSep(e.x,e.y)},angleWithSep(e,t){return Math.atan2(this.x*t-this.y*e,this.x*e+this.y*t)},_matMult(e){let t=e[0]*this.x+e[1]*this.y,i=e[2]*this.x+e[3]*this.y;return this.x=t,this.y=i,this},_add(e){return this.x+=e.x,this.y+=e.y,this},_sub(e){return this.x-=e.x,this.y-=e.y,this},_mult(e){return this.x*=e,this.y*=e,this},_div(e){return this.x/=e,this.y/=e,this},_multByPoint(e){return this.x*=e.x,this.y*=e.y,this},_divByPoint(e){return this.x/=e.x,this.y/=e.y,this},_unit(){return this._div(this.mag()),this},_perp(){let e=this.y;return this.y=this.x,this.x=-e,this},_rotate(e){let t=Math.cos(e),i=Math.sin(e),n=t*this.x-i*this.y,r=i*this.x+t*this.y;return this.x=n,this.y=r,this},_rotateAround(e,t){let i=Math.cos(e),n=Math.sin(e),r=t.x+i*(this.x-t.x)-n*(this.y-t.y),s=t.y+n*(this.x-t.x)+i*(this.y-t.y);return this.x=r,this.y=s,this},_round(){return this.x=Math.round(this.x),this.y=Math.round(this.y),this},constructor:l};l.convert=function(e){if(e instanceof l)return e;if(Array.isArray(e))return new l(+e[0],+e[1]);if(e.x!==void 0&&e.y!==void 0)return new l(+e.x,+e.y);throw new Error("Expected [x, y] or {x, y} point format")};var p=class{constructor(t,i,n,r,s){for(this.properties=Object.create(null),this.extent=n,this.type=0,this.id=void 0,this._pbf=t,this._geometry=-1,this._keys=r,this._values=s;t.pos<i;){let h=t.readVarint();if(h===8)this.id=t.readVarint();else if(h===18){let o=t.readVarint()+t.pos;for(;t.pos<o;){let d=r[t.readVarint()],u=s[t.readVarint()];this.properties[d]=u}}else h===24?this.type=t.readVarint():(h===34&&(this._geometry=t.pos),t.skip(h))}}loadGeometry(){if(this._geometry<0)throw new Error("feature has no geometry");let t=this._pbf;t.pos=this._geometry;let i=t.readVarint()+t.pos,n=[],r,s=1,h=0,o=0,d=0;for(;t.pos<i;){if(h<=0){let u=t.readVarint();if(s=u&7,h=u>>3,h===0)continue}if(h--,s===1)o+=t.readSVarint(),d+=t.readSVarint(),r&&n.push(r),r=[new l(o,d)];else if(s===2)o+=t.readSVarint(),d+=t.readSVarint(),r&&r.push(new l(o,d));else if(s===7)r&&r.push(r[0].clone());else throw new Error(`unknown command ${s}`)}return r&&n.push(r),n}bbox(){if(this._geometry<0)throw new Error("feature has no geometry");let t=this._pbf;t.pos=this._geometry;let i=t.readVarint()+t.pos,n=1,r=0,s=0,h=0,o=1/0,d=-1/0,u=1/0,x=-1/0;for(;t.pos<i;){if(r<=0){let w=t.readVarint();if(n=w&7,r=w>>3,r===0)continue}if(r--,n===1||n===2)s+=t.readSVarint(),h+=t.readSVarint(),s<o&&(o=s),s>d&&(d=s),h<u&&(u=h),h>x&&(x=h);else if(n!==7)throw new Error(`unknown command ${n}`)}return[o,u,d,x]}toGeoJSON(t,i,n){let r=this.extent*Math.pow(2,n),s=this.extent*t,h=this.extent*i,o=this.loadGeometry();function d(a){return[(a.x+s)*360/r-180,360/Math.PI*Math.atan(Math.exp((1-(a.y+h)*2/r)*Math.PI))-90]}function u(a){return a.map(d)}let x;if(this.type===1){let a=[];for(let V of o)a.push(V[0]);let c=u(a);x=a.length===1?{type:"Point",coordinates:c[0]}:{type:"MultiPoint",coordinates:c}}else if(this.type===2){let a=o.map(u);x=a.length===1?{type:"LineString",coordinates:a[0]}:{type:"MultiLineString",coordinates:a}}else if(this.type===3){let a=k(o),c=[];for(let V of a)c.push(V.map(u));x=c.length===1?{type:"Polygon",coordinates:c[0]}:{type:"MultiPolygon",coordinates:c}}else throw new Error("unknown feature type");let w={type:"Feature",geometry:x,properties:this.properties};return this.id!=null&&(w.id=this.id),w}};p.types=["Unknown","Point","LineString","Polygon"];function k(e){let t=e.length;if(t<=1)return[e];let i=[],n,r;for(let s=0;s<t;s++){let h=m(e[s]);h!==0&&(r===void 0&&(r=h<0),r===h<0?(n&&i.push(n),n=[e[s]]):n&&n.push(e[s]))}return n&&i.push(n),i}function m(e){let t=0;for(let i=0,n=e.length,r=n-1,s,h;i<n;r=i++)s=e[i],h=e[r],t+=(h.x-s.x)*(s.y+h.y);return t}var _=class{constructor(t,i){for(this.version=1,this.name="",this.extent=4096,this.length=0,this._pbf=t,this._keys=[],this._values=[],this._features=[],i===void 0&&(i=t.length);t.pos<i;){let n=t.readVarint();n===10?this.name=t.readString():n===18?(this._features.push(t.pos),t.skip(n)):n===26?this._keys.push(t.readString()):n===34?this._values.push(E(t)):n===40?this.extent=t.readVarint():n===120?this.version=t.readVarint():t.skip(n)}this.length=this._features.length}feature(t){if(t<0||t>=this._features.length)throw new Error("feature index out of bounds");this._pbf.pos=this._features[t];let i=this._pbf.readVarint()+this._pbf.pos;return new p(this._pbf,i,this.extent,this._keys,this._values)}};function E(e){let t=null,i=e.readVarint()+e.pos;for(;e.pos<i;){let n=e.readVarint();t=n===10?e.readString():n===21?e.readFloat():n===25?e.readDouble():n===32?e.readVarint(!0):n===40?e.readVarint():n===48?e.readSVarint():n===56?e.readBoolean():(e.skip(n),null)}if(t==null)throw new Error("unknown feature value");return t}var g=class{constructor(t,i=t.length){let n=Object.create(null);for(;t.pos<i;){let r=t.readVarint();if(r===26){let s=new _(t,t.readVarint()+t.pos);s.length&&(n[s.name]=s)}else t.skip(r)}this.layers=n}};var M=12,B=32,S=new TextDecoder,T=0,D=1,P=2,I=5,F=class{constructor(t){this.buf=ArrayBuffer.isView(t)?t:new Uint8Array(t),this.dataView=new DataView(this.buf.buffer,this.buf.byteOffset,this.buf.byteLength),this.pos=0,this.type=0,this._valueStart=-1,this.length=this.buf.length}readFields(t,i,n=this.length){let r;for(;r=this.nextField(n);)t(r,i,this);return i}readMessage(t,i){return this.readFields(t,i,this.readVarint()+this.pos)}readFixed32(){let t=this.dataView.getUint32(this.pos,!0);return this.pos+=4,t}readSFixed32(){let t=this.dataView.getInt32(this.pos,!0);return this.pos+=4,t}readFixed64(){let t=this.dataView.getUint32(this.pos,!0)+this.dataView.getUint32(this.pos+4,!0)*4294967296;return this.pos+=8,t}readSFixed64(){let t=this.dataView.getUint32(this.pos,!0)+this.dataView.getInt32(this.pos+4,!0)*4294967296;return this.pos+=8,t}readFloat(){let t=this.dataView.getFloat32(this.pos,!0);return this.pos+=4,t}readDouble(){let t=this.dataView.getFloat64(this.pos,!0);return this.pos+=8,t}readVarint(t){let i=this.buf,n=i[this.pos++];if(n<128)return n;let r=n&127,s;return s=i[this.pos++],r|=(s&127)<<7,s<128||(s=i[this.pos++],r|=(s&127)<<14,s<128)||(s=i[this.pos++],r|=(s&127)<<21,s<128)?r:(s=i[this.pos],r|=(s&15)<<28,A(r,t,this))}readSVarint(){let t=this.readVarint();return t<4294967296?t>>>1^-(t&1):t%2===1?(t+1)/-2:t/2}readBoolean(){return!!this.readVarint()}readString(){let t=this.readVarint()+this.pos,i=this.pos;return this.pos=t,t-i>=(this.buf[i]<128?M:B)?S.decode(this.buf.subarray(i,t)):L(this.buf,i,t)}readBytes(){let t=this.readVarint()+this.pos,i=this.buf.subarray(this.pos,t);return this.pos=t,i}readPackedVarint(t=[],i){let n=this.readPackedEnd(),r=this.buf,s=this.pos;for(;s<n;){let h=r[s];if(h<128){t.push(h),s++;continue}let o=r[s+1];if(o<128){t.push(h&127|o<<7),s+=2;continue}this.pos=s,t.push(this.readVarint(i)),s=this.pos}return this.pos=s,t}readPackedSVarint(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readSVarint());return t}readPackedBoolean(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readBoolean());return t}readPackedFloat(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readFloat());return t}readPackedDouble(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readDouble());return t}readPackedFixed32(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readFixed32());return t}readPackedSFixed32(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readSFixed32());return t}readPackedFixed64(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readFixed64());return t}readPackedSFixed64(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readSFixed64());return t}readPackedEnd(){return this.type===P?this.readVarint()+this.pos:this.pos+1}nextField(t=this.length){if(this.pos===this._valueStart&&this.skip(this.type),this.pos>=t)return 0;let i=this.readVarint();return this.type=i&7,this._valueStart=this.pos,i>>>3}skip(t){let i=t&7;if(i===T)for(;this.buf[this.pos++]>127;);else if(i===P)this.pos=this.readVarint()+this.pos;else if(i===I)this.pos+=4;else if(i===D)this.pos+=8;else throw new Error(`Unimplemented type: ${i}`)}};function A(e,t,i){let n=i.buf,r,s;if(s=n[i.pos++],r=(s&112)>>4,s<128||(s=n[i.pos++],r|=(s&127)<<3,s<128)||(s=n[i.pos++],r|=(s&127)<<10,s<128)||(s=n[i.pos++],r|=(s&127)<<17,s<128)||(s=n[i.pos++],r|=(s&127)<<24,s<128)||(s=n[i.pos++],r|=(s&1)<<31,s<128))return f(e,r,t);throw new Error("Expected varint not more than 10 bytes")}function f(e,t,i){return i?t*4294967296+(e>>>0):(t>>>0)*4294967296+(e>>>0)}function L(e,t,i){let n="";for(let r=t;r<i;r++){let s=e[r];if(s>127){let h=e[r+1]^128,o=e[r+2]^128;if(s>=194&&s<224&&h<64&&r+1<i)s=(s&31)<<6|h,r++;else if((s&240)===224&&h<64&&o<64&&r+2<i&&(s=(s&15)<<12|h<<6|o)>=2048&&(s<55296||s>57343))r+=2;else return S.decode(e.subarray(t,i))}n+=String.fromCharCode(s)}return n}var C=F||void 0||void 0;window.MVT=e=>new g(new C(e)).layers;})();
+
 const PLACE_AREAS=[["中環","Central",22.2819,114.1582,1],["上環","Sheung Wan",22.2868,114.15,2],["西營盤","Sai Ying Pun",22.2863,114.1427,2],["堅尼地城","Kennedy Town",22.2817,114.1267,2],["薄扶林","Pok Fu Lam",22.261,114.135,2],["半山","Mid-Levels",22.278,114.15,2],["山頂","The Peak",22.271,114.1499,1],["金鐘","Admiralty",22.279,114.165,2],["灣仔","Wan Chai",22.2765,114.173,1],["銅鑼灣","Causeway Bay",22.28,114.185,1],["跑馬地","Happy Valley",22.269,114.1835,2],["天后","Tin Hau",22.2825,114.192,2],["北角","North Point",22.29,114.2,2],["鰂魚涌","Quarry Bay",22.286,114.211,2],["太古","Taikoo",22.2855,114.217,2],["西灣河","Sai Wan Ho",22.2815,114.222,2],["筲箕灣","Shau Kei Wan",22.2785,114.2285,2],["柴灣","Chai Wan",22.265,114.237,1],["小西灣","Siu Sai Wan",22.263,114.25,2],["香港仔","Aberdeen",22.248,114.1545,1],["鴨脷洲","Ap Lei Chau",22.241,114.155,2],["黃竹坑","Wong Chuk Hang",22.247,114.172,2],["淺水灣","Repulse Bay",22.236,114.197,2],["赤柱","Stanley",22.219,114.213,1],["尖沙咀","Tsim Sha Tsui",22.2975,114.172,1],["佐敦","Jordan",22.305,114.171,2],["油麻地","Yau Ma Tei",22.312,114.1705,2],["旺角","Mong Kok",22.319,114.17,1],["太子","Prince Edward",22.325,114.168,2],["大角咀","Tai Kok Tsui",22.3215,114.162,2],["深水埗","Sham Shui Po",22.3305,114.1625,1],["長沙灣","Cheung Sha Wan",22.336,114.156,2],["荔枝角","Lai Chi Kok",22.3375,114.145,2],["美孚","Mei Foo",22.3375,114.139,2],["石硤尾","Shek Kip Mei",22.333,114.168,2],["九龍塘","Kowloon Tong",22.336,114.176,2],["何文田","Ho Man Tin",22.314,114.181,2],["紅磡","Hung Hom",22.3045,114.185,1],["土瓜灣","To Kwa Wan",22.3175,114.189,2],["九龍城","Kowloon City",22.329,114.189,1],["啟德","Kai Tak",22.32,114.205,2],["新蒲崗","San Po Kong",22.335,114.197,2],["黃大仙","Wong Tai Sin",22.343,114.194,1],["鑽石山","Diamond Hill",22.342,114.203,2],["慈雲山","Tsz Wan Shan",22.349,114.199,2],["樂富","Lok Fu",22.337,114.186,2],["牛頭角","Ngau Tau Kok",22.317,114.22,2],["九龍灣","Kowloon Bay",22.325,114.21,2],["觀塘","Kwun Tong",22.312,114.225,1],["藍田","Lam Tin",22.3085,114.236,2],["油塘","Yau Tong",22.296,114.237,2],["葵涌","Kwai Chung",22.364,114.129,1],["葵芳","Kwai Fong",22.3575,114.127,2],["青衣","Tsing Yi",22.35,114.105,1],["荃灣","Tsuen Wan",22.373,114.115,1],["深井","Sham Tseng",22.368,114.058,2],["屯門","Tuen Mun",22.392,113.975,1],["洪水橋","Hung Shui Kiu",22.433,113.992,2],["天水圍","Tin Shui Wai",22.46,114.002,1],["元朗","Yuen Long",22.445,114.03,1],["錦田","Kam Tin",22.442,114.06,2],["上水","Sheung Shui",22.505,114.127,1],["粉嶺","Fanling",22.494,114.138,1],["大埔","Tai Po",22.45,114.165,1],["大圍","Tai Wai",22.372,114.178,2],["沙田","Sha Tin",22.383,114.188,1],["火炭","Fo Tan",22.398,114.194,2],["馬鞍山","Ma On Shan",22.425,114.23,1],["西貢","Sai Kung",22.383,114.272,1],["清水灣","Clear Water Bay",22.29,114.29,2],["將軍澳","Tseung Kwan O",22.309,114.26,1],["寶琳","Po Lam",22.323,114.258,2],["愉景灣","Discovery Bay",22.295,114.016,2],["東涌","Tung Chung",22.289,113.942,1],["梅窩","Mui Wo",22.265,114.001,2],["大澳","Tai O",22.254,113.862,2],["長洲","Cheung Chau",22.21,114.029,1],["南丫島","Lamma Island",22.21,114.125,1],["坪洲","Peng Chau",22.286,114.04,2],["香港國際機場","Hong Kong Airport",22.31,113.92,1]];
 const PLACE_MTR=[["博覽館","AsiaWorld-Expo",22.32175,113.94123],["機場","Airport",22.31592,113.93648],["青衣","Tsing Yi",22.3584,114.10728],["九龍","Kowloon",22.30426,114.16144],["香港","Hong Kong",22.28467,114.15822],["迪士尼","Disneyland Resort",22.31549,114.04485],["欣澳","Sunny Bay",22.33211,114.02904],["金鐘","Admiralty",22.27942,114.16435],["會展","Exhibition Centre",22.28165,114.17531],["紅磡","Hung Hom",22.30299,114.18218],["旺角東","Mong Kok East",22.32202,114.17259],["九龍塘","Kowloon Tong",22.33712,114.17578],["大圍","Tai Wai",22.37276,114.17869],["沙田","Sha Tin",22.38213,114.18691],["火炭","Fo Tan",22.39582,114.1985],["大學","University",22.41366,114.21004],["大埔墟","Tai Po Market",22.44458,114.17039],["太和","Tai Wo",22.45107,114.16118],["粉嶺","Fanling",22.4921,114.13867],["上水","Sheung Shui",22.50162,114.12753],["羅湖","Lo Wu",22.52764,114.11323],["落馬洲","Lok Ma Chau",22.51447,114.06569],["柴灣","Chai Wan",22.26458,114.23711],["杏花邨","Heng Fa Chuen",22.27664,114.23971],["筲箕灣","Shau Kei Wan",22.27923,114.22895],["西灣河","Sai Wan Ho",22.28218,114.22182],["太古","Tai Koo",22.28465,114.21648],["鰂魚涌","Quarry Bay",22.28857,114.2087],["北角","North Point",22.29118,114.20039],["炮台山","Fortress Hill",22.28791,114.19359],["天后","Tin Hau",22.28224,114.19185],["銅鑼灣","Causeway Bay",22.28019,114.18424],["灣仔","Wan Chai",22.27755,114.17263],["中環","Central",22.28215,114.15768],["上環","Sheung Wan",22.2866,114.15201],["西營盤","Sai Ying Pun",22.28551,114.1427],["香港大學","HKU",22.28405,114.13556],["堅尼地城","Kennedy Town",22.28121,114.1284],["調景嶺","Tiu Keng Leng",22.30426,114.25264],["油塘","Yau Tong",22.298,114.237],["藍田","Lam Tin",22.30683,114.23274],["觀塘","Kwun Tong",22.31209,114.2265],["牛頭角","Ngau Tau Kok",22.3155,114.21898],["九龍灣","Kowloon Bay",22.32346,114.214],["彩虹","Choi Hung",22.33497,114.20904],["鑽石山","Diamond Hill",22.34003,114.20165],["黃大仙","Wong Tai Sin",22.34168,114.19387],["樂富","Lok Fu",22.33801,114.18703],["石硤尾","Shek Kip Mei",22.33179,114.16882],["太子","Prince Edward",22.32441,114.16828],["旺角","Mong Kok",22.3193,114.16935],["油麻地","Yau Ma Tei",22.31283,114.17066],["何文田","Ho Man Tin",22.30939,114.18259],["黃埔","Whampoa",22.30481,114.18983],["海洋公園","Ocean Park",22.2487,114.17432],["黃竹坑","Wong Chuk Hang",22.24798,114.16799],["利東","Lei Tung",22.24184,114.156],["海怡半島","South Horizons",22.24284,114.14884],["奧運","Olympic",22.31779,114.16025],["南昌","Nam Cheong",22.32688,114.1535],["荔景","Lai King",22.34834,114.12619],["東涌","Tung Chung",22.28918,113.94127],["康城","LOHAS Park",22.29559,114.26873],["將軍澳","Tseung Kwan O",22.30744,114.26001],["坑口","Hang Hau",22.31574,114.26431],["寶琳","Po Lam",22.32256,114.25787],["屯門","Tuen Mun",22.39511,113.97319],["兆康","Siu Hong",22.41153,113.9788],["天水圍","Tin Shui Wai",22.44788,114.00447],["朗屏","Long Ping",22.44763,114.02545],["元朗","Yuen Long",22.44607,114.03517],["錦上路","Kam Sheung Road",22.43513,114.06318],["荃灣西","Tsuen Wan West",22.36839,114.10966],["美孚","Mei Foo",22.33793,114.13639],["柯士甸","Austin",22.30491,114.16632],["尖東","East Tsim Sha Tsui",22.29531,114.17465],["土瓜灣","To Kwa Wan",22.31791,114.18762],["宋皇臺","Sung Wong Toi",22.32562,114.19061],["啟德","Kai Tak",22.33042,114.19935],["顯徑","Hin Keng",22.36372,114.17074],["車公廟","Che Kung Temple",22.37477,114.18589],["沙田圍","Sha Tin Wai",22.37691,114.19481],["第一城","City One",22.38296,114.20363],["石門","Shek Mun",22.38788,114.20852],["大水坑","Tai Shui Hang",22.40819,114.2226],["恆安","Heng On",22.41786,114.22588],["馬鞍山","Ma On Shan",22.42491,114.23198],["烏溪沙","Wu Kai Sha",22.42915,114.24385],["尖沙咀","Tsim Sha Tsui",22.2977,114.17218],["佐敦","Jordan",22.30481,114.17165],["深水埗","Sham Shui Po",22.33089,114.16212],["長沙灣","Cheung Sha Wan",22.33555,114.15605],["荔枝角","Lai Chi Kok",22.33725,114.14796],["葵芳","Kwai Fong",22.3568,114.12779],["葵興","Kwai Hing",22.36307,114.13122],["大窩口","Tai Wo Hau",22.37076,114.12501],["荃灣","Tsuen Wan",22.37352,114.11808]];
+const OSM = {tpl:'', asking:false, tiles:new Map(), want:'', used:[], items:[], dirty:false, areaNames:new Set(PLACE_AREAS.map(a => a[0])), stations:new Set(PLACE_MTR.map(a => a[0]))};
+const HAN = /[\u3400-\u9fff\uf900-\ufaff]/;
+// OpenStreetMap names in Hong Kong are usually "中文 English" in one field; the language fields are used when they exist
+function osmNames(p){
+  const n = String(p.name || ''), cut = n.match(/^(.*[\u3400-\u9fff\uf900-\ufaff）)])\s*([^\u3400-\u9fff\uf900-\ufaff]*)$/);
+  const z = p['name:zh-Hant'] || (cut && HAN.test(cut[1]) ? cut[1] : '') || p['name:zh'] || n;
+  const en = p['name:en'] || (cut && cut[2].trim()) || p.name_en || p['name:latin'] || n;
+  return {z, en};
+}
+const tileX = (lng, z) => Math.floor((lng + 180) / 360 * 2 ** z);
+const tileY = (lat, z) => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z);
+function readTile(buf, x, y, z){
+  const layers = MVT(buf), out = [], n = 2 ** z;
+  const ll = (p, ext) => ({lng:(x + p.x / ext) / n * 360 - 180, lat:Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + p.y / ext) / n))) * 180 / Math.PI});
+  const each = (name, f) => { const l = layers[name]; if (l) for (let i = 0; i < l.length; i++){ const ft = l.feature(i); f(ft, ft.properties, l.extent); } };
+  const inside = (p, ext) => p.x >= 0 && p.x < ext && p.y >= 0 && p.y < ext;   // neighbouring tiles repeat what is near the edge
+  each('place', (ft, p, ext) => {
+    if (!/^(town|village|suburb|quarter|neighbourhood|island)$/.test(p.class) || !p.name) return;
+    const pt = ft.loadGeometry()[0][0]; if (!inside(pt, ext)) return;
+    const nm = osmNames(p); if (OSM.areaNames.has(nm.z)) return;
+    out.push(Object.assign(ll(pt, ext), nm, {cls:'minor', rank:2.5, max:/^(town|suburb|island)$/.test(p.class) ? 14000 : 5000}));
+  });
+  each('poi', (ft, p, ext) => {
+    if (!p.name) return;
+    const c = p.class, s = p.subclass;
+    const kind = c === 'hospital' ? 'hosp' : c === 'park' ? 'park' : (c === 'shop' || c === 'grocery') && s === 'mall' ? 'mall'
+      : /^(attraction|museum|stadium|castle|zoo|aquarium)$/.test(c) || /^(theme_park|museum|arts_centre|stadium)$/.test(s) ? 'see'
+      : /^(college|town_hall|library)$/.test(c) || s === 'university' || s === 'ferry_terminal' || s === 'bus_station' ? 'pub' : '';
+    if (!kind) return;
+    const pt = ft.loadGeometry()[0][0]; if (!inside(pt, ext)) return;
+    out.push(Object.assign(ll(pt, ext), osmNames(p), {cls:'poi ' + kind, rank:3 + Math.min(.9, (+p.rank || 50) / 100), max:(+p.rank || 50) < 10 ? 6000 : 3000}));
+  });
+  each('transportation_name', (ft, p, ext) => {
+    if (!p.name || !/^(motorway|trunk|primary|secondary|tertiary|minor|service)$/.test(p.class)) return;
+    const big = /^(motorway|trunk|primary)$/.test(p.class), mid = /^(secondary|tertiary)$/.test(p.class), nm = osmNames(p);
+    ft.loadGeometry().forEach(line => {
+      const pts = line.filter(q => inside(q, ext)).map(q => ll(q, ext)); if (pts.length < 2) return;
+      const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + dist(pts[i - 1], pts[i]));
+      const len = d[d.length - 1]; if (len < (p.class === 'service' ? 120 : 45)) return;
+      // the point a given distance along the road
+      const at = m => { let i = 1; while (i < d.length - 1 && d[i] < m) i++; const t = Math.max(0, Math.min(1, (m - d[i - 1]) / ((d[i] - d[i - 1]) || 1))); return {lat:pts[i - 1].lat + (pts[i].lat - pts[i - 1].lat) * t, lng:pts[i - 1].lng + (pts[i].lng - pts[i - 1].lng) * t}; };
+      (len > 500 ? [.25, .5, .75] : [.5]).forEach(f => {
+        const m = at(len * f), a = at(Math.max(0, len * f - 30)), b = at(Math.min(len, len * f + 30));
+        out.push(Object.assign(m, nm, {cls:'road' + (big ? ' big' : ''), rank:big ? 1.5 : mid ? 4 : p.class === 'minor' ? 5 : 6, max:big ? 9000 : mid ? 4500 : p.class === 'minor' ? 2400 : 1200, a, b}));
+      });
+    });
+  });
+  return out;
+}
+// fetch the tiles around the middle of the view, at a detail that suits the distance
+function osmWant(){
+  if (!map3d || !map3d.v || BOOT.wait || V2.on) return;
+  const c = camNow(); if (!c || c.range > 26000) return;
+  if (!OSM.tpl){
+    if (OSM.asking) return; OSM.asking = true;
+    fetch('https://tiles.openfreemap.org/planet').then(r => { if (!r.ok) throw new Error('names ' + r.status); return r.json(); })
+      .then(j => { OSM.tpl = j.tiles[0]; OSM.want = ''; })
+      .catch(e => { console.warn('street names unavailable', e); setTimeout(() => { OSM.asking = false; }, 20000); });
+    return;
+  }
+  const z = c.range < 3200 ? 14 : c.range < 7000 ? 13 : c.range < 14000 ? 12 : 11, R = Math.max(700, Math.min(14000, c.range * 1.1));
+  const dLat = R / 111000, dLng = R / 103000, cx = tileX(c.lng, z), cy = tileY(c.lat, z), list = [];
+  for (let x = tileX(c.lng - dLng, z); x <= tileX(c.lng + dLng, z); x++) for (let y = tileY(c.lat + dLat, z); y <= tileY(c.lat - dLat, z); y++) list.push({x, y, d:Math.abs(x - cx) + Math.abs(y - cy)});
+  const keys = list.sort((a, b) => a.d - b.d).slice(0, 9).map(t => `${z}/${t.x}/${t.y}`), want = keys.join();
+  if (want === OSM.want) return;
+  OSM.want = want; OSM.dirty = true;
+  keys.forEach(k => {
+    if (OSM.tiles.has(k)) return;
+    const [tz, x, y] = k.split('/').map(Number);
+    OSM.tiles.set(k, null);
+    fetch(OSM.tpl.replace('{z}', tz).replace('{x}', x).replace('{y}', y)).then(r => { if (!r.ok) throw new Error('tile ' + r.status); return r.arrayBuffer(); })
+      .then(buf => { OSM.tiles.set(k, readTile(new Uint8Array(buf), x, y, tz)); OSM.dirty = true; map3d.v.scene.requestRender(); })
+      .catch(e => { console.warn('names tile failed', k, e); setTimeout(() => { OSM.tiles.delete(k); OSM.want = ''; }, 5000); });
+  });
+  if (OSM.tiles.size > 40) [...OSM.tiles.keys()].filter(k => !keys.includes(k)).slice(0, OSM.tiles.size - 30).forEach(k => OSM.tiles.delete(k));
+  map3d.v.scene.requestRender();
+}
 function startPlaceNames(){
   const V = map3d.v, Cz = window.Cesium, box = document.createElement('div');
   box.id = 'places'; map3d.el.append(box);
-  const items = [];
-  PLACE_AREAS.forEach(([z, en, lat, lng, t]) => items.push({z, en, lat, lng, cls:t === 1 ? 'major' : 'minor', max:t === 1 ? 160000 : 17000, rank:t === 1 ? 0 : 2}));
-  PLACE_MTR.forEach(([z, en, lat, lng]) => items.push({z:z + '站', en, lat, lng, cls:'mtr', max:9000, rank:1}));
-  items.sort((a, b) => a.rank - b.rank);
-  items.forEach(i => { i.pos = Cz.Cartesian3.fromDegrees(i.lng, i.lat, 20); i.el = document.createElement('span'); i.el.className = i.cls; box.append(i.el); });
-  let lang = null, last = 0, later = 0;
+  const fixed = [];
+  PLACE_AREAS.forEach(([z, en, lat, lng, t]) => fixed.push({z, en, lat, lng, cls:t === 1 ? 'major' : 'minor', max:t === 1 ? 160000 : 17000, rank:t === 1 ? 0 : 2}));
+  PLACE_MTR.forEach(([z, en, lat, lng]) => fixed.push({z:z + '站', en, lat, lng, cls:'mtr', max:9000, rank:1}));
+  let lang = null, last = 0, later = 0, shown = new Set();
+  const place = i => i.pos || (i.pos = Cz.Cartesian3.fromDegrees(i.lng, i.lat, 8));
+  const sizes = new Map(), ruler = document.createElement('span'), made = new Set();
+  box.append(ruler);
+  const measure = i => {
+    if (i.lang === lang) return;
+    i.lang = lang; i.text = T(i.en, i.z);
+    const key = i.cls + '|' + i.text; let v = sizes.get(key);
+    if (!v){ ruler.className = i.cls; ruler.textContent = i.text; ruler.style.display = 'block'; v = [ruler.offsetWidth, ruler.offsetHeight]; ruler.style.display = 'none'; sizes.set(key, v); }
+    [i.w, i.h] = v; if (i.el) i.el.textContent = i.text;
+  };
+  const element = i => {
+    if (!i.el){ i.el = document.createElement('span'); i.el.className = i.cls; i.el.textContent = i.text; box.append(i.el); made.add(i); }
+    return i.el;
+  };
+  const rebuild = () => {
+    OSM.dirty = false;
+    const want = OSM.want.split(',').filter(Boolean), ready = want.filter(k => OSM.tiles.get(k));
+    // while new tiles are on the way, the names already on screen stay
+    OSM.used = ready.length < want.length ? [...new Set(ready.concat(OSM.used))].filter(k => OSM.tiles.get(k)) : ready;
+    OSM.items = fixed.slice();
+    OSM.used.forEach(k => OSM.tiles.get(k).forEach(i => OSM.items.push(i)));
+    OSM.items.sort((a, b) => a.rank - b.rank);
+    const keep = new Set(OSM.items);
+    made.forEach(i => { if (!keep.has(i)){ i.el.remove(); i.el = null; made.delete(i); shown.delete(i); } });
+  };
+  rebuild();
   const draw = () => {
     last = Date.now();
-    if (lang !== LANG){ lang = LANG; items.forEach(i => { i.el.textContent = T(i.en, i.z); i.el.style.display = 'block'; i.w = 0; }); }
+    if (OSM.dirty) rebuild();
+    lang = LANG;
     const W_ = V.canvas.clientWidth, H = V.canvas.clientHeight; if (!W_ || !H) return;
-    const pins = [], names = [], time = V.clock.currentTime, win = p => Cz.SceneTransforms.worldToWindowCoordinates(V.scene, p);
+    const pins = [], names = [], seen = new Map(), now = new Set(), time = V.clock.currentTime, win = p => Cz.SceneTransforms.worldToWindowCoordinates(V.scene, p);
     V.entities.values.forEach(e => {
       if (!e.billboard || !e.position) return;
       const s = win(e.position.getValue(time)); if (!s) return;
@@ -2629,29 +2742,46 @@ function startPlaceNames(){
       pins.push([s.x - w / 2, s.y - h, s.x + w / 2, s.y]);
     });
     const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-    items.forEach(i => {
-      let show = null;
-      if (Cz.Cartesian3.distance(V.camera.positionWC, i.pos) < i.max){
-        const s = win(i.pos);
-        if (s && s.x > 0 && s.x < W_ && s.y > 0 && s.y < H){
-          if (!i.w){ i.el.style.display = 'block'; i.w = i.el.offsetWidth; i.h = i.el.offsetHeight; }
-          // a name never sits on another name; it moves a little to the spot that covers the least of the price pins
-          let best = null;
-          [.2, 1.3, -1, 2.4].forEach(k => {
-            const x = s.x - i.w / 2, y = s.y - i.h / 2 + k * i.h, r = [x, y, x + i.w, y + i.h];
-            if (names.some(q => over(q, [r[0] - 4, r[1] - 2, r[2] + 4, r[3] + 2]))) return;
-            const cover = pins.reduce((n, q) => n + over(q, r), 0) / (i.w * i.h);
-            if (!best || cover < best.cover - .05) best = {x, y, r, cover};
-          });
-          if (best && (i.rank < 2 || best.cover < .35)){ names.push(best.r); show = [Math.round(best.x), Math.round(best.y)]; }
-        }
+    const clash = r => names.some(q => over(q, [r[0] - 4, r[1] - 2, r[2] + 4, r[3] + 2]));
+    const covered = r => pins.reduce((n, q) => n + over(q, r), 0) / ((r[2] - r[0]) * (r[3] - r[1]));
+    const eye = V.camera.positionWC;
+    for (const i of OSM.items){
+      if (now.size >= 70) break;
+      if (Cz.Cartesian3.distance(eye, place(i)) > i.max) continue;
+      const s = win(i.pos); if (!s || s.x < 0 || s.x > W_ || s.y < 0 || s.y > H) continue;
+      const road = !!i.a, again = seen.get(i.en);
+      if (again && (!road || again.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 260))) continue;   // one of each name, streets every so often
+      measure(i);
+      let tf = '', r = null;
+      if (road){
+        const p = win(i.pa || (i.pa = Cz.Cartesian3.fromDegrees(i.a.lng, i.a.lat, 8))), q = win(i.pb || (i.pb = Cz.Cartesian3.fromDegrees(i.b.lng, i.b.lat, 8)));
+        if (!p || !q) continue;
+        let ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;   // never upside down
+        const co = Math.abs(Math.cos(ang * Math.PI / 180)), si = Math.abs(Math.sin(ang * Math.PI / 180)), bw = i.w * co + i.h * si, bh = i.w * si + i.h * co;
+        r = [s.x - bw / 2, s.y - bh / 2, s.x + bw / 2, s.y + bh / 2];
+        if (clash(r) || covered(r) > .5) continue;
+        tf = `translate(${Math.round(s.x - i.w / 2)}px,${Math.round(s.y - i.h / 2)}px) rotate(${ang.toFixed(1)}deg)`;
+      } else {
+        // a name never sits on another name; it moves a little to the spot that covers the least of the price pins
+        let best = null;
+        [.2, 1.3, -1, 2.4].forEach(k => {
+          const x = s.x - i.w / 2, y = s.y - i.h / 2 + k * i.h, box_ = [x, y, x + i.w, y + i.h];
+          if (clash(box_)) return;
+          const cover = covered(box_);
+          if (!best || cover < best.cover - .05) best = {x, y, r:box_, cover};
+        });
+        if (!best || (i.rank >= 2 && best.cover >= .35)) continue;
+        r = best.r; tf = `translate(${Math.round(best.x)}px,${Math.round(best.y)}px)`;
       }
-      if (show){ i.el.style.display = 'block'; i.el.style.transform = `translate(${show[0]}px,${show[1]}px)`; }
-      else i.el.style.display = 'none';
-    });
+      names.push(r); now.add(i); (seen.get(i.en) || seen.set(i.en, []).get(i.en)).push(s);
+      element(i).style.display = 'block'; i.el.style.transform = tf;
+    }
+    shown.forEach(i => { if (!now.has(i)) i.el.style.display = 'none'; });
+    shown = now;
   };
   // redraw with the map, a little less often than every frame
-  V.scene.postRender.addEventListener(() => { clearTimeout(later); if (Date.now() - last > 33) draw(); else later = setTimeout(draw, 40); });
+  V.scene.postRender.addEventListener(() => { clearTimeout(later); if (Date.now() - last > 50) draw(); else later = setTimeout(draw, 60); });
+  setInterval(osmWant, 500);
   V.scene.requestRender();
 }
 const placeWait = setInterval(() => { if (map3d && map3d.v){ clearInterval(placeWait); startPlaceNames(); } }, 300);
