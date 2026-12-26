@@ -993,23 +993,7 @@ body.nolegend #legTab{border-radius:0 6px 6px 0}
 <style>#btnLabels{display:none!important}#attrgov{position:absolute;right:62px;bottom:2px;z-index:4;font-size:10.5px;color:#34484C;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px 6px 0 0;pointer-events:none;white-space:nowrap}body.v2d #attrgov{display:none}.cesium-viewer,.cesium-widget,.cesium-widget canvas{width:100%;height:100%}@media (max-width:860px){#attrgov{left:206px;right:62px;bottom:2px;font-size:8.5px;line-height:1.2;white-space:normal;border-radius:6px}}</style>
 <link rel="stylesheet" href="../site.css?v=1">
 <style>#places{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
-#places span{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;font-size:11.5px;font-weight:600;line-height:16px;text-shadow:-1px -1px 0 #13272D,1px -1px 0 #13272D,-1px 1px 0 #13272D,1px 1px 0 #13272D;will-change:transform}
-#places img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;transform-origin:0 0}
-#places .major{font-size:15px;font-weight:700;letter-spacing:.08em}
-#places .place{font-size:13px;font-weight:700}
-#places .road{font-size:11px}
-#places .big{color:#FFE08A;font-size:11.5px}
-#places .water{color:#BFE6FF;font-style:italic}
-#places .nature{color:#C9F2C0}
-#places .build{font-size:10.5px;font-weight:500}
-#places .poi,#places .mtr{padding-left:20px}
-#places .poi::before,#places .mtr::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;box-sizing:border-box;border:1.5px solid #fff;border-radius:50%;background:#78909C center/9px 9px no-repeat;box-shadow:0 1px 3px rgba(0,0,0,.5)}
-#places .mtr::before{border-radius:4px;background-color:#C8102E;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='white'><path d='M3 1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1l1.500 2.500H9L8 10H4l-1 1.500H1.500L3 9a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm0 2v2.500h6V3z'/></svg>")}
-#places .hosp::before{background-color:#E5484D;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='white'><path d='M4.500 1h3v3.500H11v3H7.500V11h-3V7.500H1v-3h3.500z'/></svg>")}
-#places .park::before{background-color:#2E9E5B;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='white'><path d='M6 0l4 5H8.500l3 4H7v3H5V9H.500l3-4H2z'/></svg>")}
-#places .shop::before{background-color:#4285F4;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='white'><path d='M2 4h8l1 8H1zM4 4V3a2 2 0 0 1 4 0v1H7V3a1 1 0 0 0-2 0v1z'/></svg>")}
-#places .school::before{background-color:#8D6E63;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='white'><path d='M6 1.500l6 3-6 3-6-3zM2.500 7l3.500 1.800L9.500 7v2.500L6 11.300 2.500 9.500z'/></svg>")}
-#places .transit::before{background-color:#5C6BC0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='white'><path d='M2 1h8a1 1 0 0 1 1 1v7h-1v2H8V9H4v2H2V9H1V2a1 1 0 0 1 1-1zm0 2v3h8V3z'/></svg>")}
+#places img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;transform-origin:0 0;will-change:transform}
 #load3d{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:40px;z-index:7;padding:5px 12px;border-radius:6px;background:rgba(30,42,43,.88);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
 #load3d.on{display:block}
 .go3d{margin-left:6px;padding:4px 12px;border:0;border-radius:6px;background:#0E6A73;color:#fff;font-weight:700}</style>
@@ -2613,200 +2597,13 @@ setInterval(() => {
   OUT.last = key;
   districtsNear(c, Math.max(500, c.range * .8)).forEach(loadOutlines);
 }, 400);
-/* ---------- names on the 3D map ----------
-   The 3D model carries no names. They come from the Lands Department's Vector Map Label API (names as data, so they can stand upright
-   with an icon beside them, facing the viewer however the map is turned). MTR stations are from the open-source hkbus transit data
-   (github.com/hkbus/hk-bus-crawling). If the vector names can't be read, the Lands Department's picture labels are laid flat instead. */
-(()=>{function l(e,t){this.x=e,this.y=t}l.prototype={clone(){return new l(this.x,this.y)},add(e){return this.clone()._add(e)},sub(e){return this.clone()._sub(e)},multByPoint(e){return this.clone()._multByPoint(e)},divByPoint(e){return this.clone()._divByPoint(e)},mult(e){return this.clone()._mult(e)},div(e){return this.clone()._div(e)},rotate(e){return this.clone()._rotate(e)},rotateAround(e,t){return this.clone()._rotateAround(e,t)},matMult(e){return this.clone()._matMult(e)},unit(){return this.clone()._unit()},perp(){return this.clone()._perp()},round(){return this.clone()._round()},mag(){return Math.sqrt(this.x*this.x+this.y*this.y)},equals(e){return this.x===e.x&&this.y===e.y},dist(e){return Math.sqrt(this.distSqr(e))},distSqr(e){let t=e.x-this.x,i=e.y-this.y;return t*t+i*i},angle(){return Math.atan2(this.y,this.x)},angleTo(e){return Math.atan2(this.y-e.y,this.x-e.x)},angleWith(e){return this.angleWithSep(e.x,e.y)},angleWithSep(e,t){return Math.atan2(this.x*t-this.y*e,this.x*e+this.y*t)},_matMult(e){let t=e[0]*this.x+e[1]*this.y,i=e[2]*this.x+e[3]*this.y;return this.x=t,this.y=i,this},_add(e){return this.x+=e.x,this.y+=e.y,this},_sub(e){return this.x-=e.x,this.y-=e.y,this},_mult(e){return this.x*=e,this.y*=e,this},_div(e){return this.x/=e,this.y/=e,this},_multByPoint(e){return this.x*=e.x,this.y*=e.y,this},_divByPoint(e){return this.x/=e.x,this.y/=e.y,this},_unit(){return this._div(this.mag()),this},_perp(){let e=this.y;return this.y=this.x,this.x=-e,this},_rotate(e){let t=Math.cos(e),i=Math.sin(e),n=t*this.x-i*this.y,r=i*this.x+t*this.y;return this.x=n,this.y=r,this},_rotateAround(e,t){let i=Math.cos(e),n=Math.sin(e),r=t.x+i*(this.x-t.x)-n*(this.y-t.y),s=t.y+n*(this.x-t.x)+i*(this.y-t.y);return this.x=r,this.y=s,this},_round(){return this.x=Math.round(this.x),this.y=Math.round(this.y),this},constructor:l};l.convert=function(e){if(e instanceof l)return e;if(Array.isArray(e))return new l(+e[0],+e[1]);if(e.x!==void 0&&e.y!==void 0)return new l(+e.x,+e.y);throw new Error("Expected [x, y] or {x, y} point format")};var p=class{constructor(t,i,n,r,s){for(this.properties=Object.create(null),this.extent=n,this.type=0,this.id=void 0,this._pbf=t,this._geometry=-1,this._keys=r,this._values=s;t.pos<i;){let h=t.readVarint();if(h===8)this.id=t.readVarint();else if(h===18){let o=t.readVarint()+t.pos;for(;t.pos<o;){let d=r[t.readVarint()],u=s[t.readVarint()];this.properties[d]=u}}else h===24?this.type=t.readVarint():(h===34&&(this._geometry=t.pos),t.skip(h))}}loadGeometry(){if(this._geometry<0)throw new Error("feature has no geometry");let t=this._pbf;t.pos=this._geometry;let i=t.readVarint()+t.pos,n=[],r,s=1,h=0,o=0,d=0;for(;t.pos<i;){if(h<=0){let u=t.readVarint();if(s=u&7,h=u>>3,h===0)continue}if(h--,s===1)o+=t.readSVarint(),d+=t.readSVarint(),r&&n.push(r),r=[new l(o,d)];else if(s===2)o+=t.readSVarint(),d+=t.readSVarint(),r&&r.push(new l(o,d));else if(s===7)r&&r.push(r[0].clone());else throw new Error(`unknown command ${s}`)}return r&&n.push(r),n}bbox(){if(this._geometry<0)throw new Error("feature has no geometry");let t=this._pbf;t.pos=this._geometry;let i=t.readVarint()+t.pos,n=1,r=0,s=0,h=0,o=1/0,d=-1/0,u=1/0,x=-1/0;for(;t.pos<i;){if(r<=0){let w=t.readVarint();if(n=w&7,r=w>>3,r===0)continue}if(r--,n===1||n===2)s+=t.readSVarint(),h+=t.readSVarint(),s<o&&(o=s),s>d&&(d=s),h<u&&(u=h),h>x&&(x=h);else if(n!==7)throw new Error(`unknown command ${n}`)}return[o,u,d,x]}toGeoJSON(t,i,n){let r=this.extent*Math.pow(2,n),s=this.extent*t,h=this.extent*i,o=this.loadGeometry();function d(a){return[(a.x+s)*360/r-180,360/Math.PI*Math.atan(Math.exp((1-(a.y+h)*2/r)*Math.PI))-90]}function u(a){return a.map(d)}let x;if(this.type===1){let a=[];for(let V of o)a.push(V[0]);let c=u(a);x=a.length===1?{type:"Point",coordinates:c[0]}:{type:"MultiPoint",coordinates:c}}else if(this.type===2){let a=o.map(u);x=a.length===1?{type:"LineString",coordinates:a[0]}:{type:"MultiLineString",coordinates:a}}else if(this.type===3){let a=k(o),c=[];for(let V of a)c.push(V.map(u));x=c.length===1?{type:"Polygon",coordinates:c[0]}:{type:"MultiPolygon",coordinates:c}}else throw new Error("unknown feature type");let w={type:"Feature",geometry:x,properties:this.properties};return this.id!=null&&(w.id=this.id),w}};p.types=["Unknown","Point","LineString","Polygon"];function k(e){let t=e.length;if(t<=1)return[e];let i=[],n,r;for(let s=0;s<t;s++){let h=m(e[s]);h!==0&&(r===void 0&&(r=h<0),r===h<0?(n&&i.push(n),n=[e[s]]):n&&n.push(e[s]))}return n&&i.push(n),i}function m(e){let t=0;for(let i=0,n=e.length,r=n-1,s,h;i<n;r=i++)s=e[i],h=e[r],t+=(h.x-s.x)*(s.y+h.y);return t}var _=class{constructor(t,i){for(this.version=1,this.name="",this.extent=4096,this.length=0,this._pbf=t,this._keys=[],this._values=[],this._features=[],i===void 0&&(i=t.length);t.pos<i;){let n=t.readVarint();n===10?this.name=t.readString():n===18?(this._features.push(t.pos),t.skip(n)):n===26?this._keys.push(t.readString()):n===34?this._values.push(E(t)):n===40?this.extent=t.readVarint():n===120?this.version=t.readVarint():t.skip(n)}this.length=this._features.length}feature(t){if(t<0||t>=this._features.length)throw new Error("feature index out of bounds");this._pbf.pos=this._features[t];let i=this._pbf.readVarint()+this._pbf.pos;return new p(this._pbf,i,this.extent,this._keys,this._values)}};function E(e){let t=null,i=e.readVarint()+e.pos;for(;e.pos<i;){let n=e.readVarint();t=n===10?e.readString():n===21?e.readFloat():n===25?e.readDouble():n===32?e.readVarint(!0):n===40?e.readVarint():n===48?e.readSVarint():n===56?e.readBoolean():(e.skip(n),null)}if(t==null)throw new Error("unknown feature value");return t}var g=class{constructor(t,i=t.length){let n=Object.create(null);for(;t.pos<i;){let r=t.readVarint();if(r===26){let s=new _(t,t.readVarint()+t.pos);s.length&&(n[s.name]=s)}else t.skip(r)}this.layers=n}};var M=12,B=32,S=new TextDecoder,T=0,D=1,P=2,I=5,F=class{constructor(t){this.buf=ArrayBuffer.isView(t)?t:new Uint8Array(t),this.dataView=new DataView(this.buf.buffer,this.buf.byteOffset,this.buf.byteLength),this.pos=0,this.type=0,this._valueStart=-1,this.length=this.buf.length}readFields(t,i,n=this.length){let r;for(;r=this.nextField(n);)t(r,i,this);return i}readMessage(t,i){return this.readFields(t,i,this.readVarint()+this.pos)}readFixed32(){let t=this.dataView.getUint32(this.pos,!0);return this.pos+=4,t}readSFixed32(){let t=this.dataView.getInt32(this.pos,!0);return this.pos+=4,t}readFixed64(){let t=this.dataView.getUint32(this.pos,!0)+this.dataView.getUint32(this.pos+4,!0)*4294967296;return this.pos+=8,t}readSFixed64(){let t=this.dataView.getUint32(this.pos,!0)+this.dataView.getInt32(this.pos+4,!0)*4294967296;return this.pos+=8,t}readFloat(){let t=this.dataView.getFloat32(this.pos,!0);return this.pos+=4,t}readDouble(){let t=this.dataView.getFloat64(this.pos,!0);return this.pos+=8,t}readVarint(t){let i=this.buf,n=i[this.pos++];if(n<128)return n;let r=n&127,s;return s=i[this.pos++],r|=(s&127)<<7,s<128||(s=i[this.pos++],r|=(s&127)<<14,s<128)||(s=i[this.pos++],r|=(s&127)<<21,s<128)?r:(s=i[this.pos],r|=(s&15)<<28,A(r,t,this))}readSVarint(){let t=this.readVarint();return t<4294967296?t>>>1^-(t&1):t%2===1?(t+1)/-2:t/2}readBoolean(){return!!this.readVarint()}readString(){let t=this.readVarint()+this.pos,i=this.pos;return this.pos=t,t-i>=(this.buf[i]<128?M:B)?S.decode(this.buf.subarray(i,t)):L(this.buf,i,t)}readBytes(){let t=this.readVarint()+this.pos,i=this.buf.subarray(this.pos,t);return this.pos=t,i}readPackedVarint(t=[],i){let n=this.readPackedEnd(),r=this.buf,s=this.pos;for(;s<n;){let h=r[s];if(h<128){t.push(h),s++;continue}let o=r[s+1];if(o<128){t.push(h&127|o<<7),s+=2;continue}this.pos=s,t.push(this.readVarint(i)),s=this.pos}return this.pos=s,t}readPackedSVarint(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readSVarint());return t}readPackedBoolean(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readBoolean());return t}readPackedFloat(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readFloat());return t}readPackedDouble(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readDouble());return t}readPackedFixed32(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readFixed32());return t}readPackedSFixed32(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readSFixed32());return t}readPackedFixed64(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readFixed64());return t}readPackedSFixed64(t=[]){let i=this.readPackedEnd();for(;this.pos<i;)t.push(this.readSFixed64());return t}readPackedEnd(){return this.type===P?this.readVarint()+this.pos:this.pos+1}nextField(t=this.length){if(this.pos===this._valueStart&&this.skip(this.type),this.pos>=t)return 0;let i=this.readVarint();return this.type=i&7,this._valueStart=this.pos,i>>>3}skip(t){let i=t&7;if(i===T)for(;this.buf[this.pos++]>127;);else if(i===P)this.pos=this.readVarint()+this.pos;else if(i===I)this.pos+=4;else if(i===D)this.pos+=8;else throw new Error(`Unimplemented type: ${i}`)}};function A(e,t,i){let n=i.buf,r,s;if(s=n[i.pos++],r=(s&112)>>4,s<128||(s=n[i.pos++],r|=(s&127)<<3,s<128)||(s=n[i.pos++],r|=(s&127)<<10,s<128)||(s=n[i.pos++],r|=(s&127)<<17,s<128)||(s=n[i.pos++],r|=(s&127)<<24,s<128)||(s=n[i.pos++],r|=(s&1)<<31,s<128))return f(e,r,t);throw new Error("Expected varint not more than 10 bytes")}function f(e,t,i){return i?t*4294967296+(e>>>0):(t>>>0)*4294967296+(e>>>0)}function L(e,t,i){let n="";for(let r=t;r<i;r++){let s=e[r];if(s>127){let h=e[r+1]^128,o=e[r+2]^128;if(s>=194&&s<224&&h<64&&r+1<i)s=(s&31)<<6|h,r++;else if((s&240)===224&&h<64&&o<64&&r+2<i&&(s=(s&15)<<12|h<<6|o)>=2048&&(s<55296||s>57343))r+=2;else return S.decode(e.subarray(t,i))}n+=String.fromCharCode(s)}return n}var C=F||void 0||void 0;window.MVT=e=>new g(new C(e)).layers;})();
-const PLACE_MTR=[["博覽館","AsiaWorld-Expo",22.32175,113.94123],["機場","Airport",22.31592,113.93648],["青衣","Tsing Yi",22.3584,114.10728],["九龍","Kowloon",22.30426,114.16144],["香港","Hong Kong",22.28467,114.15822],["迪士尼","Disneyland Resort",22.31549,114.04485],["欣澳","Sunny Bay",22.33211,114.02904],["金鐘","Admiralty",22.27942,114.16435],["會展","Exhibition Centre",22.28165,114.17531],["紅磡","Hung Hom",22.30299,114.18218],["旺角東","Mong Kok East",22.32202,114.17259],["九龍塘","Kowloon Tong",22.33712,114.17578],["大圍","Tai Wai",22.37276,114.17869],["沙田","Sha Tin",22.38213,114.18691],["火炭","Fo Tan",22.39582,114.1985],["大學","University",22.41366,114.21004],["大埔墟","Tai Po Market",22.44458,114.17039],["太和","Tai Wo",22.45107,114.16118],["粉嶺","Fanling",22.4921,114.13867],["上水","Sheung Shui",22.50162,114.12753],["羅湖","Lo Wu",22.52764,114.11323],["落馬洲","Lok Ma Chau",22.51447,114.06569],["柴灣","Chai Wan",22.26458,114.23711],["杏花邨","Heng Fa Chuen",22.27664,114.23971],["筲箕灣","Shau Kei Wan",22.27923,114.22895],["西灣河","Sai Wan Ho",22.28218,114.22182],["太古","Tai Koo",22.28465,114.21648],["鰂魚涌","Quarry Bay",22.28857,114.2087],["北角","North Point",22.29118,114.20039],["炮台山","Fortress Hill",22.28791,114.19359],["天后","Tin Hau",22.28224,114.19185],["銅鑼灣","Causeway Bay",22.28019,114.18424],["灣仔","Wan Chai",22.27755,114.17263],["中環","Central",22.28215,114.15768],["上環","Sheung Wan",22.2866,114.15201],["西營盤","Sai Ying Pun",22.28551,114.1427],["香港大學","HKU",22.28405,114.13556],["堅尼地城","Kennedy Town",22.28121,114.1284],["調景嶺","Tiu Keng Leng",22.30426,114.25264],["油塘","Yau Tong",22.298,114.237],["藍田","Lam Tin",22.30683,114.23274],["觀塘","Kwun Tong",22.31209,114.2265],["牛頭角","Ngau Tau Kok",22.3155,114.21898],["九龍灣","Kowloon Bay",22.32346,114.214],["彩虹","Choi Hung",22.33497,114.20904],["鑽石山","Diamond Hill",22.34003,114.20165],["黃大仙","Wong Tai Sin",22.34168,114.19387],["樂富","Lok Fu",22.33801,114.18703],["石硤尾","Shek Kip Mei",22.33179,114.16882],["太子","Prince Edward",22.32441,114.16828],["旺角","Mong Kok",22.3193,114.16935],["油麻地","Yau Ma Tei",22.31283,114.17066],["何文田","Ho Man Tin",22.30939,114.18259],["黃埔","Whampoa",22.30481,114.18983],["海洋公園","Ocean Park",22.2487,114.17432],["黃竹坑","Wong Chuk Hang",22.24798,114.16799],["利東","Lei Tung",22.24184,114.156],["海怡半島","South Horizons",22.24284,114.14884],["奧運","Olympic",22.31779,114.16025],["南昌","Nam Cheong",22.32688,114.1535],["荔景","Lai King",22.34834,114.12619],["東涌","Tung Chung",22.28918,113.94127],["康城","LOHAS Park",22.29559,114.26873],["將軍澳","Tseung Kwan O",22.30744,114.26001],["坑口","Hang Hau",22.31574,114.26431],["寶琳","Po Lam",22.32256,114.25787],["屯門","Tuen Mun",22.39511,113.97319],["兆康","Siu Hong",22.41153,113.9788],["天水圍","Tin Shui Wai",22.44788,114.00447],["朗屏","Long Ping",22.44763,114.02545],["元朗","Yuen Long",22.44607,114.03517],["錦上路","Kam Sheung Road",22.43513,114.06318],["荃灣西","Tsuen Wan West",22.36839,114.10966],["美孚","Mei Foo",22.33793,114.13639],["柯士甸","Austin",22.30491,114.16632],["尖東","East Tsim Sha Tsui",22.29531,114.17465],["土瓜灣","To Kwa Wan",22.31791,114.18762],["宋皇臺","Sung Wong Toi",22.32562,114.19061],["啟德","Kai Tak",22.33042,114.19935],["顯徑","Hin Keng",22.36372,114.17074],["車公廟","Che Kung Temple",22.37477,114.18589],["沙田圍","Sha Tin Wai",22.37691,114.19481],["第一城","City One",22.38296,114.20363],["石門","Shek Mun",22.38788,114.20852],["大水坑","Tai Shui Hang",22.40819,114.2226],["恆安","Heng On",22.41786,114.22588],["馬鞍山","Ma On Shan",22.42491,114.23198],["烏溪沙","Wu Kai Sha",22.42915,114.24385],["尖沙咀","Tsim Sha Tsui",22.2977,114.17218],["佐敦","Jordan",22.30481,114.17165],["深水埗","Sham Shui Po",22.33089,114.16212],["長沙灣","Cheung Sha Wan",22.33555,114.15605],["荔枝角","Lai Chi Kok",22.33725,114.14796],["葵芳","Kwai Fong",22.3568,114.12779],["葵興","Kwai Hing",22.36307,114.13122],["大窩口","Tai Wo Hau",22.37076,114.12501],["荃灣","Tsuen Wan",22.37352,114.11808]];
-const LB = {tiles:new Map(), want:'', used:[], items:[], dirty:false, got:0, named:0, fails:0, off:false};
-const LABEL_STATIONS = new Set(PLACE_MTR.flatMap(a => [a[0] + '站', a[1] + ' Station', a[1] + ' STATION']));
-const tileX = (lng, z) => Math.floor((lng + 180) / 360 * 2 ** z);
-const tileY = (lat, z) => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z);
-// what sort of name it is, from the Lands Department layer it sits in: style, importance (lower goes first) and how far off it still shows
-function nameKind(layer, name){
-  if (/HouseNo|Carpark|podium/i.test(layer)) return null;
-  if (/StreetCentre|PedAnno/i.test(layer)) return /Highway|Mainroad/i.test(layer) ? {cls:'road big', rank:2.5, max:9000, road:true}
-    : /PedAnno|Track/i.test(layer) ? {cls:'road', rank:6, max:1500, road:true} : {cls:'road', rank:4, max:3500, road:true};
-  if (/RiverLabel|Reservoir|Bay[:_/]|^Bay/i.test(layer)) return {cls:'water', rank:3, max:15000};
-  if (/Hills|CAPE|Reef|AFCD/i.test(layer)) return {cls:'nature', rank:3.2, max:12000};
-  if (/SS_Regions/i.test(layer)) return {cls:'major', rank:0, max:200000, min:2600};   // a region's name is only useful from further out
-  if (/SS_PlaceName|Islands/i.test(layer)) return {cls:'place', rank:1, max:30000};
-  if (/醫院|医院|Hospital/i.test(name)) return {cls:'poi hosp', rank:3, max:6000};
-  if (/學校|中學|小學|学校|中学|小学|大學|大学|書院|书院|School|College|University/i.test(name)) return {cls:'poi school', rank:5, max:2500};
-  if (/商場|商场|廣場|广场|Mall\b|Plaza|Shopping/i.test(name)) return {cls:'poi shop', rank:3.5, max:4000};
-  if (/Transport|Terminal|BSPolygon|TS_TC/i.test(layer)) return {cls:'poi transit', rank:4, max:3000};
-  if (/Building/i.test(layer)) return {cls:'build', rank:6, max:1300};
-  if (/公園|公园|遊樂場|游乐场|花園$|花园$|運動場|运动场|Park\b|Playground|Garden$|Recreation|Sports Ground/i.test(name)) return {cls:'poi park', rank:3.5, max:4000};
-  return {cls:'poi', rank:4.5, max:3000};
-}
-function readTile(buf, x, y, z){
-  const layers = MVT(buf), out = [], n = 2 ** z;
-  for (const layer in layers){
-    const l = layers[layer];
-    for (let i = 0; i < l.length; i++){
-      const f = l.feature(i), name = String(f.properties._name || f.properties.name || '').replace(/\s+/g, ' ').trim();
-      if (!name || name.length > 40 || LABEL_STATIONS.has(name)) continue;
-      const kind = nameKind(layer, name); if (!kind) continue;
-      const ext = l.extent, ll = p => ({lng:(x + p.x / ext) / n * 360 - 180, lat:Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + p.y / ext) / n))) * 180 / Math.PI});
-      const parts = f.loadGeometry(); if (!parts.length || !parts[0].length) continue;
-      let pt = parts[0][0], a = null, b = null;
-      if (f.type === 2){   // a street name: halfway along its longest line, at the angle of the line there
-        const len = pts => pts.reduce((s, p, k) => k ? s + Math.hypot(p.x - pts[k - 1].x, p.y - pts[k - 1].y) : 0, 0);
-        const line = parts.reduce((best, p) => len(p) > len(best) ? p : best, parts[0]); if (line.length < 2) continue;
-        let left = len(line) / 2, k = 1;
-        for (; k < line.length - 1; k++){ const d = Math.hypot(line[k].x - line[k - 1].x, line[k].y - line[k - 1].y); if (d >= left) break; left -= d; }
-        const p = line[k - 1], q = line[k], t = Math.max(0, Math.min(1, left / (Math.hypot(q.x - p.x, q.y - p.y) || 1)));
-        pt = {x:p.x + (q.x - p.x) * t, y:p.y + (q.y - p.y) * t}; a = ll(p); b = ll(q);
-      }
-      if (pt.x < 0 || pt.x >= ext || pt.y < 0 || pt.y >= ext) continue;   // the neighbouring tile has it
-      out.push(Object.assign(ll(pt), {name, a, b}, kind));
-    }
-  }
-  return out;
-}
-const labelLang = () => LANG === 'en' ? 'en' : LANG === 'sc' ? 'sc' : 'tc';
-// fetch the tiles around the middle of the view, at a detail that suits the distance
-function wantNames(){
-  if (LB.off || LB.moving || !map3d || !map3d.v || V2.on) return;
-  const c = camNow(); if (!c) return;
-  const z = c.range < 2600 ? 15 : c.range < 5200 ? 14 : c.range < 10500 ? 13 : c.range < 21000 ? 12 : c.range < 42000 ? 11 : 10;
-  const lang = labelLang(), R = Math.max(700, Math.min(30000, c.range * 1.1)), dLat = R / 111000, dLng = R / 103000, cx = tileX(c.lng, z), cy = tileY(c.lat, z), list = [];
-  for (let x = tileX(c.lng - dLng, z); x <= tileX(c.lng + dLng, z); x++) for (let y = tileY(c.lat + dLat, z); y <= tileY(c.lat - dLat, z); y++) list.push({x, y, d:Math.abs(x - cx) + Math.abs(y - cy)});
-  const keys = list.sort((a, b) => a.d - b.d).slice(0, 12).map(t => `${lang}/${z}/${t.x}/${t.y}`), want = keys.join();
-  if (want === LB.want) return;
-  LB.want = want; LB.dirty = true;
-  keys.forEach(k => {
-    if (LB.tiles.has(k)) return;
-    const [l, tz, x, y] = k.split('/'), done = () => { LB.dirty = true; map3d.v.scene.requestRender(); };
-    LB.tiles.set(k, null);
-    fetch(TILE_BASE.replace(/xyz\/$/, 'vt/label/hk/') + l + '/WGS84/tile/' + tz + '/' + y + '/' + x + '.pbf')
-      .then(r => { if (!r.ok) throw new Error('tile ' + r.status); return r.arrayBuffer(); })
-      .then(buf => { const items = readTile(new Uint8Array(buf), +x, +y, +tz); LB.got++; LB.named += items.length; LB.tiles.set(k, items); done(); })
-      .catch(e => { console.warn('names tile failed', k, e); LB.fails++; LB.tiles.set(k, []); setTimeout(() => { LB.tiles.delete(k); LB.want = ''; }, 30000); done(); });
-  });
-  if (LB.tiles.size > 60) [...LB.tiles.keys()].filter(k => !keys.includes(k) && !LB.used.includes(k)).slice(0, LB.tiles.size - 40).forEach(k => LB.tiles.delete(k));
-  map3d.v.scene.requestRender();
-}
-function startNames(){
-  const V = map3d.v, Cz = window.Cesium, box = document.createElement('div'), ruler = document.createElement('span'), sizes = new Map(), made = new Set();
-  box.id = 'places'; box.append(ruler); map3d.el.append(box);
-  const stations = PLACE_MTR.map(([z, en, lat, lng]) => ({z, en, lat, lng, cls:'mtr', rank:1.2, max:7500}));
-  let last = 0, later = 0, shown = new Set();
-  const place = i => i.pos || (i.pos = Cz.Cartesian3.fromDegrees(i.lng, i.lat, 3));
-  const measure = i => {
-    const text = i.cls === 'mtr' ? T(i.en, i.z + '站') : i.name;
-    if (i.text === text) return;
-    i.text = text;
-    const key = i.cls + '|' + text; let v = sizes.get(key);
-    if (!v){ ruler.className = i.cls; ruler.textContent = text; ruler.style.display = 'block'; v = [ruler.offsetWidth, ruler.offsetHeight]; ruler.style.display = 'none'; sizes.set(key, v); }
-    [i.w, i.h] = v; if (i.el) i.el.textContent = text;
-  };
-  const element = i => { if (!i.el){ i.el = document.createElement('span'); i.el.className = i.cls; i.el.textContent = i.text; box.append(i.el); made.add(i); } return i.el; };
-  const rebuild = () => {
-    LB.dirty = false;
-    const lang = labelLang() + '/', want = LB.want.split(',').filter(Boolean), ready = want.filter(k => LB.tiles.get(k));
-    // while new tiles are on the way, the names already on screen stay
-    LB.used = ready.length < want.length ? [...new Set(ready.concat(LB.used))].filter(k => k.startsWith(lang) && LB.tiles.get(k)) : ready;
-    LB.items = stations.slice();
-    LB.used.forEach(k => LB.tiles.get(k).forEach(i => LB.items.push(i)));
-    LB.items.sort((a, b) => a.rank - b.rank);
-    const keep = new Set(LB.items);
-    made.forEach(i => { if (!keep.has(i)){ i.el.remove(); i.el = null; made.delete(i); shown.delete(i); } });
-  };
-  const move = (i, s) => { i.el.style.transform = `translate3d(${(s.x + i.dx).toFixed(1)}px,${(s.y + i.dy).toFixed(1)}px,0)${i.rot}`; };
-  const draw = () => {
-    if (LB.off || V2.on) return;
-    last = Date.now();
-    if (LB.dirty) rebuild();
-    const W_ = V.canvas.clientWidth, H = V.canvas.clientHeight; if (!W_ || !H) return;
-    const pins = [], names = [], seen = new Map(), now = new Set(), time = V.clock.currentTime, win = p => Cz.SceneTransforms.worldToWindowCoordinates(V.scene, p);
-    V.entities.values.forEach(e => {
-      if (!e.billboard || !e.position) return;
-      const s = win(e.position.getValue(time)); if (!s) return;
-      const w = e.billboard.width.getValue(time), h = e.billboard.height.getValue(time);
-      pins.push([s.x - w / 2, s.y - h, s.x + w / 2, s.y]);
-    });
-    const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-    const clash = r => names.some(q => over(q, [r[0] - 5, r[1] - 3, r[2] + 5, r[3] + 3]));
-    const covered = r => pins.reduce((n, q) => n + over(q, r), 0) / ((r[2] - r[0]) * (r[3] - r[1]));
-    const eye = V.camera.positionWC;
-    for (const i of LB.items){
-      if (now.size >= 60) break;
-      const far = Cz.Cartesian3.distance(eye, place(i)); if (far > i.max || far < (i.min || 0)) continue;
-      const s = win(i.pos); if (!s || s.x < 0 || s.x > W_ || s.y < 0 || s.y > H) continue;
-      measure(i);
-      const again = seen.get(i.text);
-      if (again && (!i.road || again.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 260))) continue;   // one of each name, streets every so often
-      let r = null;
-      if (i.a){
-        const p = win(i.pa || (i.pa = Cz.Cartesian3.fromDegrees(i.a.lng, i.a.lat, 3))), q = win(i.pb || (i.pb = Cz.Cartesian3.fromDegrees(i.b.lng, i.b.lat, 3)));
-        if (!p || !q) continue;
-        let ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;   // never upside down
-        const co = Math.abs(Math.cos(ang * Math.PI / 180)), si = Math.abs(Math.sin(ang * Math.PI / 180)), bw = i.w * co + i.h * si, bh = i.w * si + i.h * co;
-        r = [s.x - bw / 2, s.y - bh / 2, s.x + bw / 2, s.y + bh / 2];
-        if (clash(r) || covered(r) > .5) continue;
-        i.dx = -i.w / 2; i.dy = -i.h / 2; i.rot = ` rotate(${ang.toFixed(1)}deg)`;
-      } else {
-        // an icon sits on its spot with the name beside it; a plain name is centred. It moves a little to cover the fewest price pins
-        const icon = i.cls === 'mtr' || i.cls.startsWith('poi'), x = s.x - (icon ? 8 : i.w / 2);
-        let best = null;
-        [0, 1.2, -1.2, 2.4].forEach(k => {
-          const y = s.y - i.h / 2 + k * i.h, b = [x, y, x + i.w, y + i.h];
-          if (clash(b)) return;
-          const cover = covered(b);
-          if (!best || cover < best.cover - .05) best = {y, r:b, cover};
-        });
-        if (!best || (i.rank >= 3 && best.cover >= .35)) continue;
-        r = best.r; i.dx = x - s.x; i.dy = best.y - s.y; i.rot = '';
-      }
-      names.push(r); now.add(i); (seen.get(i.text) || seen.set(i.text, []).get(i.text)).push(s);
-      element(i).style.display = 'block'; move(i, s);
-    }
-    shown.forEach(i => { if (!now.has(i) && i.el) i.el.style.display = 'none'; });
-    shown = now;
-  };
-  // While the map is moving, the names already chosen just travel with it, which is cheap. Choosing them again waits until it stops
-  // (or happens now and then during a long drag, so new ground does not stay bare).
-  const follow = () => shown.forEach(i => { if (!i.el) return; const s = Cz.SceneTransforms.worldToWindowCoordinates(V.scene, i.pos); if (s) move(i, s); });
-  LB.stopped = () => { wantNames(); V.scene.requestRender(); };
-  V.scene.postRender.addEventListener(() => {
-    clearTimeout(later);
-    const since = Date.now() - last;
-    if (LB.moving){ if (since > 900) draw(); else follow(); later = setTimeout(draw, 600); }
-    else if (since > 120) draw(); else { follow(); later = setTimeout(draw, 130); }
-  });
-  const timer = setInterval(() => {
-    // no names from the vector service (refused, or not in the shape expected): use the picture labels instead
-    // judged only once every tile asked for has answered: tiles over open sea come back empty, and may well come back first
-    const answered = LB.want && LB.want.split(',').every(k => LB.tiles.get(k));
-    if (answered && ((LB.fails >= 6 && !LB.got) || (LB.got >= 6 && !LB.named))){ LB.off = true; clearInterval(timer); clearTimeout(later); box.remove(); return startMapLabels(); }
-    wantNames();
-  }, 500);
-  V.scene.requestRender();
-}
-// Is the map being moved? Judged by where the camera is and where it points. (Cesium's own moveStart also fires when only the
-// drawing resolution changes, which would keep the picture soft for good.) While it moves it is drawn a little softer, so that it
-// keeps up with the finger, and sharp again as soon as it rests.
-function watchDrag(){
-  const V = map3d.v, Cz = window.Cesium, at = new Cz.Cartesian3(), to = new Cz.Cartesian3(), dpr = window.devicePixelRatio || 1;
-  const sharp = Math.min(1, 2 / dpr), quick = Math.min(sharp, 1.25 / dpr);
-  let t = 0, first = true;
-  V.scene.preRender.addEventListener(() => {
-    const c = V.camera;
-    if (Cz.Cartesian3.equalsEpsilon(c.positionWC, at, 0, .05) && Cz.Cartesian3.equalsEpsilon(c.directionWC, to, 0, 1e-6)) return;
-    Cz.Cartesian3.clone(c.positionWC, at); Cz.Cartesian3.clone(c.directionWC, to);
-    if (first){ first = false; return; }
-    if (!LB.moving){ LB.moving = true; V.resolutionScale = quick; }
-    clearTimeout(t);
-    t = setTimeout(() => { LB.moving = false; V.resolutionScale = sharp; if (LB.stopped) LB.stopped(); V.scene.requestRender(); }, 300);
-  });
-}
-const labelWait = setInterval(() => { if (map3d && map3d.v && !BOOT.wait){ clearInterval(labelWait); watchDrag(); startNames(); } }, 300);
-// the fallback: picture labels laid on the ground
+/* ---------- Lands Department map labels over the 3D map ----------
+   The 3D model carries no names, so the label layer of the Lands Department 2D map is laid over it: each tile is placed where its four
+   corners fall on screen. Nearer ground takes more detailed tiles and farther ground coarser ones, so the lettering stays about the same
+   size all the way back. The names lie on the ground, turning and tilting with the map, and are drawn over the buildings. */
 function startMapLabels(){
   const V = map3d.v, Cz = window.Cesium, box = document.createElement('div');
-  box.id = 'places'; box.className = 'flat'; map3d.el.append(box);
+  box.id = 'places'; map3d.el.append(box);
   const imgs = new Map(), corners = new Map();
   const GROUND = 3, S = 256, SPLIT = 430;   // metres above the ellipsoid; tile size; a tile longer than this on screen is swapped for four finer ones
   const corner = (z, x, y) => {
@@ -2864,6 +2661,24 @@ function startMapLabels(){
   V.scene.postRender.addEventListener(draw);
   V.scene.requestRender();
 }
+// Is the map being moved? Judged by where the camera is and where it points. (Cesium's own moveStart also fires when only the
+// drawing resolution changes, which would keep the picture soft for good.) While it moves it is drawn a little softer, so that it
+// keeps up with the finger, and sharp again as soon as it rests.
+function watchDrag(){
+  const V = map3d.v, Cz = window.Cesium, at = new Cz.Cartesian3(), to = new Cz.Cartesian3(), dpr = window.devicePixelRatio || 1;
+  const sharp = Math.min(1, 2 / dpr), quick = Math.min(sharp, 1.25 / dpr);
+  let t = 0, first = true, moving = false;
+  V.scene.preRender.addEventListener(() => {
+    const c = V.camera;
+    if (Cz.Cartesian3.equalsEpsilon(c.positionWC, at, 0, .05) && Cz.Cartesian3.equalsEpsilon(c.directionWC, to, 0, 1e-6)) return;
+    Cz.Cartesian3.clone(c.positionWC, at); Cz.Cartesian3.clone(c.directionWC, to);
+    if (first){ first = false; return; }
+    if (!moving){ moving = true; V.resolutionScale = quick; }
+    clearTimeout(t);
+    t = setTimeout(() => { moving = false; V.resolutionScale = sharp; V.scene.requestRender(); }, 300);
+  });
+}
+const labelWait = setInterval(() => { if (map3d && map3d.v && !BOOT.wait){ clearInterval(labelWait); watchDrag(); startMapLabels(); } }, 300);
 window.__lotlineInit = init;
 </script>
 <script>
