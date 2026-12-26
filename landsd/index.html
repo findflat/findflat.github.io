@@ -1243,31 +1243,104 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
   });
 });
 /* ---------- sample listings (invented, for demo only) ----------
-   Added to buildings that have no real listing so the map isn't empty. Prices are set from the area's
-   price per sq ft, or the estate's own where it was checked against December 2026 sales. The total is sized to the roughly 32,000 secondary sale listings reported for Hong Kong in September 2026. ?samples=0 turns them off. */
+   Added to buildings that have no real listing so the map isn't empty. For the estates in ESTATES the
+   number for sale and to rent, the price per saleable sq ft and the rental yield follow 28Hse's estate
+   pages, read in December 2026. Asking prices are set about 5% above those averages. Flat sizes are typical
+   ranges. Everywhere else uses district averages (Midland, last 30 days, December 2026). ?samples=0 turns them off. */
 (function addSamples(){
-  const DISTRICT_PSF = {CW:21000, WC:20500, EA:14500, SO:16500, YTM:17500, KC:16000, SSP:13500, KWT:13000, WTS:13000, ST:13500, TW:13000, KT:12000, SK:12000, TP:12000, TM:11200, YL:10500, IS:10500, NT:10500};
-  const ESTATE_PSF = [[/^City One/i, 13800], [/^Mei Foo/i, 11600], [/^Whampoa Garden/i, 15000], [/^Heng Fa Chuen/i, 14000], [/^Amoy Gardens/i, 13000],
-    [/^Telford Gardens/i, 11600], [/^The Belcher/i, 25000], [/Yoho Midtown/i, 14600], [/^Tai Po Centre/i, 12400], [/Tuen Mun Town Plaza/i, 11500], [/^Caribbean Coast/i, 10400]];
   try { if (new URLSearchParams(location.search).get('samples') === '0') return; } catch (e) {}
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const pick = a => a[Math.floor(rnd() * a.length)], between = (a, c) => a + rnd() * (c - a);
+  const between = (a, c) => a + rnd() * (c - a);
   let id = (typeof PROPERTY_LISTINGS === 'undefined' ? 0 : PROPERTY_LISTINGS.length) + 1;
-  BUILDINGS.forEach(b => {
-    if (b.listings.length || (b.kind !== 'res' && b.kind !== 'mfsc') || !b.floors || b.pointOnly) return;
-    if (rnd() > .6) return;   // about 4 in 10 buildings have nothing listed
-    // saleable price per sq ft: estates checked one by one first, then a figure for the district (rougher)
-    const estate = ESTATE_PSF.find(e => e[0].test(b.name || ''));
-    const base = estate ? estate[1] : DISTRICT_PSF[b.area || b.d] || 12500, n = 1 + Math.floor(rnd() * 6);
+  const ASK = 1.05;
+  // recorded saleable price per sq ft by district (KWT is Kwun Tong, KT is Kwai Tsing)
+  const DISTRICT_PSF = {CW:21900, WC:16800, EA:13700, SO:20000, YTM:14500, KC:15200, SSP:13400, KWT:11000, WTS:12500, ST:14200, TW:12300, KT:12000, SK:15500, TP:11800, TM:9700, YL:10500, IS:11100, NT:10100};
+  // [name, psf, for sale, to rent, yield %, smallest sq ft, largest sq ft]
+  const ESTATES = [
+    // Hong Kong Island
+    [/^The Belcher/i, 24986, 53, 9, 2.8, 500, 1400], [/^Kornhill(?! Plaza)/i, 14255, 110, 62, 3.7, 450, 900], [/^Nan Fung Sun Chuen/i, 12621, 57, 47, 4.2, 400, 650],
+    [/^The Merton/i, 22174, 74, 13, 3.2, 400, 900], [/^City Garden/i, 13812, 96, 22, 3.7, 400, 900], [/^Island Resort/i, 16680, 50, 31, 3.3, 400, 850],
+    [/^Heng Fa Chuen/i, 13546, 67, 14, 3.6, 450, 900], [/^Novum East/i, 20793, 35, 8, 4.2, 220, 650], [/^Queen'?s Terrace/i, 20163, 45, 5, 3.6, 300, 700],
+    [/^Harbour Heights/i, 18104, 23, 11, 3.0, 450, 900], [/^Grand Promenade/i, 20778, 28, 42, 3.1, 500, 900], [/^Provident Centre/i, 15531, 36, 7, 2.9, 500, 900],
+    [/^The Avenue Tower/i, 25808, 43, 23, 2.9, 300, 800],
+    // Kowloon
+    [/^Whampoa Garden/i, 14359, 325, 147, 3.5, 400, 850], [/^Mei Foo/i, 11184, 185, 93, 4.0, 500, 1300], [/^Sorrento/i, 27474, 87, 78, 2.6, 550, 1300],
+    [/^Laguna Verde/i, 18431, 114, 72, 2.9, 450, 1000], [/^Royal Peninsula/i, 17699, 86, 65, 3.1, 450, 1000], [/^Harbour Place/i, 17385, 149, 52, 3.4, 450, 1000],
+    [/^(The )?Pacifica/i, 17873, 100, 44, 3.1, 450, 900], [/^Grand Central/i, 17698, 98, 28, 3.2, 250, 750], [/^Banyan Garden/i, 16196, 96, 32, 3.5, 400, 900],
+    [/^The Arch\b/i, 36945, 87, 67, 2.3, 500, 1400], [/^The Coronation/i, 18706, 103, 44, 3.4, 300, 750], [/^The Austin/i, 27747, 55, 43, 2.7, 350, 1000],
+    [/^Metro Harbour View/i, 17077, 67, 43, 3.5, 400, 700], [/^The Harbour ?[Ss]ide/i, 36775, 49, 30, 2.0, 700, 1700], [/^The Victoria Towers/i, 22172, 49, 30, 3.0, 500, 1100],
+    [/^Grand Victoria/i, 25746, 50, 20, 3.1, 350, 1000], [/^The Cullinan\b(?! West)/i, 41244, 61, 30, 2.1, 700, 1600], [/^Seaside Sonata/i, 16149, 43, 31, 3.4, 300, 700],
+    [/^Victoria Skye/i, 21306, 62, 44, 3.1, 300, 900], [/^Upper East/i, 17138, 67, 75, 4.6, 250, 600], [/^Harbour Green/i, 19927, 63, 29, 3.2, 500, 1100],
+    [/^One Homantin/i, 19319, 53, 14, 3.3, 350, 900], [/^Park Avenue/i, 21402, 65, 25, 3.1, 500, 900], [/^Mantin Heights/i, 20902, 70, 28, 3.0, 350, 1100],
+    [/^The Vantage/i, 19197, 45, 54, 3.9, 250, 600], [/^Telford Gardens/i, 11600, 80, 40, 3.8, 350, 750], [/^Amoy Gardens/i, 13000, 60, 30, 3.7, 300, 550],
+    [/^Laguna City/i, 12400, 110, 21, 3.5, 350, 750],
+    // New Territories
+    [/^City One/i, 13859, 146, 49, 4.0, 284, 650], [/^The Pavilia Farm/i, 26642, 187, 114, 2.8, 300, 900], [/^LP ?6\b/i, 14935, 167, 67, 3.5, 300, 800],
+    [/^Festival City/i, 17262, 208, 82, 3.1, 350, 900], [/^Ocean Wings/i, 19111, 176, 98, 3.0, 300, 900], [/^Ocean Shores/i, 16956, 158, 43, 3.0, 500, 1000],
+    [/^Metro City/i, 14938, 168, 27, 3.5, 400, 750], [/^(YOHO|Yoho) West/i, 14325, 122, 32, 3.2, 300, 700], [/^Ocean Pride/i, 19746, 151, 66, 3.0, 300, 850],
+    [/^Novo Land/i, 13755, 141, 37, 3.3, 250, 700], [/^Park Central/i, 16201, 119, 52, 3.3, 450, 900], [/^The Reach/i, 11078, 110, 48, 3.6, 350, 700],
+    [/^Malibu/i, 13989, 119, 43, 3.6, 300, 800], [/^Sea To Sky/i, 16023, 68, 21, 3.2, 350, 900], [/^Park Island/i, 10761, 101, 60, 3.8, 450, 900],
+    [/^Double Cove/i, 16112, 112, 29, 3.2, 350, 900], [/^Tseung Kwan O Plaza/i, 16431, 93, 17, 3.1, 450, 750], [/^Golden Lion Garden/i, 12607, 97, 45, 4.3, 350, 700],
+    [/^The Palazzo/i, 17134, 29, 12, 3.1, 600, 1200], [/^Parc City/i, 17825, 48, 20, 3.2, 300, 800], [/^Mayfair By The Sea/i, 15406, 42, 17, 3.0, 450, 1100],
+    [/^Tierra Verde/i, 16762, 51, 20, 3.2, 500, 900], [/^Yoho Town/i, 14837, 28, 12, 3.1, 500, 800], [/^Grand Yoho/i, 16077, 49, 20, 3.0, 400, 900],
+    [/^Yoho Midtown/i, 15205, 88, 17, 3.0, 400, 850], [/^(The )?YOHO Hub/i, 19212, 77, 43, 3.0, 300, 800], [/^Belvedere Garden/i, 10260, 26, 12, 3.7, 450, 750],
+    [/^(The )?Pavilia Bay/i, 18253, 41, 18, 3.3, 350, 900], [/^Century Gateway/i, 15976, 24, 10, 2.8, 500, 1100], [/^Savannah/i, 16855, 61, 27, 3.4, 350, 900],
+    [/^St\.? Martin/i, 15757, 63, 34, 3.3, 300, 800], [/^(The )?Grandiose/i, 16321, 72, 17, 3.1, 450, 900], [/^Metro Town/i, 15337, 63, 33, 3.3, 400, 900],
+    [/^(The )?Riverpark/i, 18936, 101, 25, 3.0, 300, 900], [/^Sunshine City/i, 14874, 82, 23, 3.5, 300, 600], [/^Royal Ascot/i, 13575, 85, 23, 3.2, 450, 900],
+    [/^Chelsea Court/i, 15138, 60, 37, 3.3, 350, 700], [/^Mayfair Gardens/i, 10397, 73, 19, 3.8, 450, 750], [/^(The )?Monterey\b(?! Cove| Villa)/i, 18053, 49, 33, 3.4, 300, 800],
+    [/^Le Pont/i, 9166, 55, 20, 3.6, 300, 700], [/^Castello/i, 13653, 76, 3, 3.3, 500, 900], [/^City Point/i, 14487, 79, 29, 3.5, 350, 700],
+    [/^(Lynwood|Maywood|Chestwood|Kenswood|Locwood) Court/i, 8488, 183, 66, 3.7, 400, 700],
+    // Islands
+    [/^(Monterey|Albany|Crystal|Carmel) Cove/i, 10198, 207, 125, 3.3, 400, 900], [/^Coastal Skyline/i, 12149, 160, 82, 3.4, 450, 1000],
+    [/^Century Link/i, 12266, 80, 116, 3.4, 300, 800], [/^(The )?Visionary/i, 11517, 103, 86, 3.2, 300, 900], [/^Tung Chung Crescent/i, 11059, 76, 43, 3.5, 450, 900],
+    [/^Seaview Crescent/i, 11816, 62, 48, 3.3, 400, 750],
+  ];
+  // two estates whose blocks don't carry the estate's name, found by where they stand: [block name, lat, lng, metres, psf, sale, rent, yield, min, max]
+  const AROUND = [
+    [/Mansion$/, 22.2862, 114.2180, 330, 17174, 198, 90, 3.3, 500, 1100],   // Taikoo Shing
+    [/Court$/, 22.2432, 114.1488, 260, 15114, 70, 18, 3.3, 500, 900],        // South Horizons
+  ];
+  const near = (b, a) => b.lat != null && Math.hypot((b.lat - a[0]) * 111000, (b.lng - a[1]) * 103000) < a[2];
+  // public housing isn't on the open market: estates by name, and their "... House" blocks (樓)
+  const publicHousing = b => (/\bEstate\b/.test(b.name || '') && !/^(Clague Garden|Whampoa) Estate/.test(b.name)) || /^Sha Tau Kok Chuen/.test(b.name || '')
+    || (/ House$/.test(b.name || '') && /樓$/.test(b.zh || '') && !/大樓$/.test(b.zh));
+  // homes that can carry a listing: named private blocks with no real listing already
+  const open = BUILDINGS.filter(b => !b.listings.length && (b.kind === 'res' || b.kind === 'mfsc') && b.floors && !b.pointOnly
+    && !/^Unnamed building/.test(b.name || '') && !publicHousing(b));
+  const taken = new Set();
+  const add = (b, mode, psf, yld, min, max, size) => {
+    size = size || Math.round(between(min, max) / 5) * 5;
+    const beds = size < 420 ? 1 : size < 600 ? 2 : size < 1000 ? 3 : 4;
+    const fl = Math.floor(between(1, Math.max(2, b.floors - 1))), zone = fl < b.floors / 3 ? 'low' : fl < b.floors * 2 / 3 ? 'mid' : 'high';
+    const level = psf * (1 + .12 * (fl / b.floors - .5)) * between(.93, 1.07);     // higher floors dearer
+    const ask = Math.round(level * ASK / 10) * 10;
+    const total = mode === 'buy' ? Math.round(ask * size / 1e4) * 1e4 : Math.round(level * size * yld / 1200 / 100) * 100;
+    b.listings.push({sample:true, mode, size, beds, zone, zoneOnly:true, flat:'ABCDEF'[Math.floor(rnd() * 6)], id:id++, b:b.id, kind:'res',
+      price:mode === 'buy' ? total / 1e6 : total, psf:mode === 'buy' ? ask : Math.round(total / size)});
+  };
+  // an estate gets its live number of listings, shared out over its blocks
+  const fill = (blocks, psf, sale, rent, yld, min, max) => {
+    if (!blocks.length) return;
+    blocks.forEach(b => taken.add(b));
+    const n = sale + rent;
+    for (let k = 0; k < n; k++) add(blocks[k % blocks.length], (k * rent) % n < rent ? 'rent' : 'buy', psf, yld, min, max);
+  };
+  // some estates sit on shopping podiums and are tagged commercial in the map data: their towers still count
+  const podium = BUILDINGS.filter(b => !b.listings.length && b.kind === 'com' && b.floors >= 18 && !b.pointOnly && /\b(Tower|Block)\b/.test(b.name || ''));
+  ESTATES.forEach(([re, ...v]) => {
+    const homes = open.filter(b => !taken.has(b) && re.test(b.name || ''));
+    fill(homes.length ? homes : podium.filter(b => !taken.has(b) && re.test(b.name || '')), ...v);
+  });
+  AROUND.forEach(([re, ...a]) => fill(open.filter(b => !taken.has(b) && re.test(b.name || '') && b.floors >= 18 && near(b, a)), ...a.slice(3)));
+  // everywhere else: district average, with each building a little above or below it
+  open.forEach(b => {
+    if (taken.has(b) || rnd() > .68) return;   // about 1 in 3 buildings have nothing listed
+    const base = (DISTRICT_PSF[b.area || b.d] || 12500) * between(.9, 1.1), n = 1 + Math.floor(rnd() * 6);
+    const yld = Math.max(2.2, Math.min(4, 3.8 - (base - 10000) / 20000));
     for (let i = 0; i < n; i++){
-      const mode = rnd() < .75 ? 'buy' : 'rent';
-      const size = Math.round(between(330, 1050) / 5) * 5, beds = size < 480 ? 1 : size < 720 ? 2 : size < 1000 ? 3 : 4;
-      const fl = Math.floor(between(1, Math.max(2, b.floors - 1))), zone = fl < b.floors / 3 ? 'low' : fl < b.floors * 2 / 3 ? 'mid' : 'high';
-      const psf = Math.round(base * (1 + .004 * (fl - b.floors / 2)) * between(.94, 1.06) / 10) * 10;   // higher floors a little dearer
-      const per = 300 + 110 * Math.max(0, Math.min(1, (psf - 11000) / 14000));   // dearer flats yield less, so rent is a smaller part of the price
-      const total = mode === 'buy' ? Math.round(psf * size / 1e4) * 1e4 : Math.round(psf * size / per / 500) * 500;
-      b.listings.push({sample:true, mode, size, beds, zone, zoneOnly:true, flat:'ABCDEF'[Math.floor(rnd() * 6)], id:id++, b:b.id, kind:'res',
-        price:mode === 'buy' ? total / 1e6 : total, psf:mode === 'buy' ? psf : Math.round(total / size)});
+      // sizes roughly as Hong Kong's private stock: a third under 430 sq ft, half up to 750, few larger
+      const r = rnd(), size = Math.round((r < .3 ? between(220, 430) : r < .8 ? between(430, 750) : r < .94 ? between(750, 1075) : between(1075, 1600)) / 5) * 5;
+      add(b, rnd() < .7 ? 'buy' : 'rent', base, yld, 0, 0, size);
     }
   });
 })();
