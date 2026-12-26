@@ -992,7 +992,14 @@ body.nolegend #legTab{border-radius:0 6px 6px 0}
 </style>
 <style>#btnLabels{display:none!important}#attrgov{position:absolute;right:62px;bottom:2px;z-index:4;font-size:10.5px;color:#34484C;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px 6px 0 0;pointer-events:none;white-space:nowrap}body.v2d #attrgov{display:none}.cesium-viewer,.cesium-widget,.cesium-widget canvas{width:100%;height:100%}@media (max-width:860px){#attrgov{left:206px;right:62px;bottom:2px;font-size:8.5px;line-height:1.2;white-space:normal;border-radius:6px}}</style>
 <link rel="stylesheet" href="../site.css?v=1">
-<style>#load3d{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:40px;z-index:7;padding:5px 12px;border-radius:6px;background:rgba(30,42,43,.88);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
+<style>#places{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#places span{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;font-weight:700;line-height:1.3;text-shadow:0 0 2px #000,0 0 4px rgba(0,0,0,.85),0 1px 2px #000}
+#places .major{font-size:14px}
+#places .minor{font-size:12.5px}
+#places .mtr{font-size:11.5px;padding:1px 6px 1px 5px;border-radius:4px;background:rgba(255,255,255,.93);color:#1E2A2B;text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+#places .mtr::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:2px;background:#C8102E}
+#places .major,#places .minor{text-shadow:-1px -1px 0 #10252B,1px -1px 0 #10252B,-1px 1px 0 #10252B,1px 1px 0 #10252B,0 0 6px rgba(0,0,0,.9)}
+#load3d{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:40px;z-index:7;padding:5px 12px;border-radius:6px;background:rgba(30,42,43,.88);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
 #load3d.on{display:block}
 .go3d{margin-left:6px;padding:4px 12px;border:0;border-radius:6px;background:#0E6A73;color:#fff;font-weight:700}</style>
 <style>#attr2d,#attrgov{display:none!important}
@@ -2595,6 +2602,59 @@ setInterval(() => {
   OUT.last = key;
   districtsNear(c, Math.max(500, c.range * .8)).forEach(loadOutlines);
 }, 400);
+/* ---------- place names on the 3D map ----------
+   The Lands Department 3D model has no names on it, so suburbs and MTR stations are drawn over it here. Suburb positions are approximate
+   (placed by hand). MTR station positions come from the open-source hkbus transit data (github.com/hkbus/hk-bus-crawling).
+   Bigger places show from far away, the rest as you come closer. */
+const PLACE_AREAS=[["中環","Central",22.2819,114.1582,1],["上環","Sheung Wan",22.2868,114.15,2],["西營盤","Sai Ying Pun",22.2863,114.1427,2],["堅尼地城","Kennedy Town",22.2817,114.1267,2],["薄扶林","Pok Fu Lam",22.261,114.135,2],["半山","Mid-Levels",22.278,114.15,2],["山頂","The Peak",22.271,114.1499,1],["金鐘","Admiralty",22.279,114.165,2],["灣仔","Wan Chai",22.2765,114.173,1],["銅鑼灣","Causeway Bay",22.28,114.185,1],["跑馬地","Happy Valley",22.269,114.1835,2],["天后","Tin Hau",22.2825,114.192,2],["北角","North Point",22.29,114.2,2],["鰂魚涌","Quarry Bay",22.286,114.211,2],["太古","Taikoo",22.2855,114.217,2],["西灣河","Sai Wan Ho",22.2815,114.222,2],["筲箕灣","Shau Kei Wan",22.2785,114.2285,2],["柴灣","Chai Wan",22.265,114.237,1],["小西灣","Siu Sai Wan",22.263,114.25,2],["香港仔","Aberdeen",22.248,114.1545,1],["鴨脷洲","Ap Lei Chau",22.241,114.155,2],["黃竹坑","Wong Chuk Hang",22.247,114.172,2],["淺水灣","Repulse Bay",22.236,114.197,2],["赤柱","Stanley",22.219,114.213,1],["尖沙咀","Tsim Sha Tsui",22.2975,114.172,1],["佐敦","Jordan",22.305,114.171,2],["油麻地","Yau Ma Tei",22.312,114.1705,2],["旺角","Mong Kok",22.319,114.17,1],["太子","Prince Edward",22.325,114.168,2],["大角咀","Tai Kok Tsui",22.3215,114.162,2],["深水埗","Sham Shui Po",22.3305,114.1625,1],["長沙灣","Cheung Sha Wan",22.336,114.156,2],["荔枝角","Lai Chi Kok",22.3375,114.145,2],["美孚","Mei Foo",22.3375,114.139,2],["石硤尾","Shek Kip Mei",22.333,114.168,2],["九龍塘","Kowloon Tong",22.336,114.176,2],["何文田","Ho Man Tin",22.314,114.181,2],["紅磡","Hung Hom",22.3045,114.185,1],["土瓜灣","To Kwa Wan",22.3175,114.189,2],["九龍城","Kowloon City",22.329,114.189,1],["啟德","Kai Tak",22.32,114.205,2],["新蒲崗","San Po Kong",22.335,114.197,2],["黃大仙","Wong Tai Sin",22.343,114.194,1],["鑽石山","Diamond Hill",22.342,114.203,2],["慈雲山","Tsz Wan Shan",22.349,114.199,2],["樂富","Lok Fu",22.337,114.186,2],["牛頭角","Ngau Tau Kok",22.317,114.22,2],["九龍灣","Kowloon Bay",22.325,114.21,2],["觀塘","Kwun Tong",22.312,114.225,1],["藍田","Lam Tin",22.3085,114.236,2],["油塘","Yau Tong",22.296,114.237,2],["葵涌","Kwai Chung",22.364,114.129,1],["葵芳","Kwai Fong",22.3575,114.127,2],["青衣","Tsing Yi",22.35,114.105,1],["荃灣","Tsuen Wan",22.373,114.115,1],["深井","Sham Tseng",22.368,114.058,2],["屯門","Tuen Mun",22.392,113.975,1],["洪水橋","Hung Shui Kiu",22.433,113.992,2],["天水圍","Tin Shui Wai",22.46,114.002,1],["元朗","Yuen Long",22.445,114.03,1],["錦田","Kam Tin",22.442,114.06,2],["上水","Sheung Shui",22.505,114.127,1],["粉嶺","Fanling",22.494,114.138,1],["大埔","Tai Po",22.45,114.165,1],["大圍","Tai Wai",22.372,114.178,2],["沙田","Sha Tin",22.383,114.188,1],["火炭","Fo Tan",22.398,114.194,2],["馬鞍山","Ma On Shan",22.425,114.23,1],["西貢","Sai Kung",22.383,114.272,1],["清水灣","Clear Water Bay",22.29,114.29,2],["將軍澳","Tseung Kwan O",22.309,114.26,1],["寶琳","Po Lam",22.323,114.258,2],["愉景灣","Discovery Bay",22.295,114.016,2],["東涌","Tung Chung",22.289,113.942,1],["梅窩","Mui Wo",22.265,114.001,2],["大澳","Tai O",22.254,113.862,2],["長洲","Cheung Chau",22.21,114.029,1],["南丫島","Lamma Island",22.21,114.125,1],["坪洲","Peng Chau",22.286,114.04,2],["香港國際機場","Hong Kong Airport",22.31,113.92,1]];
+const PLACE_MTR=[["博覽館","AsiaWorld-Expo",22.32175,113.94123],["機場","Airport",22.31592,113.93648],["青衣","Tsing Yi",22.3584,114.10728],["九龍","Kowloon",22.30426,114.16144],["香港","Hong Kong",22.28467,114.15822],["迪士尼","Disneyland Resort",22.31549,114.04485],["欣澳","Sunny Bay",22.33211,114.02904],["金鐘","Admiralty",22.27942,114.16435],["會展","Exhibition Centre",22.28165,114.17531],["紅磡","Hung Hom",22.30299,114.18218],["旺角東","Mong Kok East",22.32202,114.17259],["九龍塘","Kowloon Tong",22.33712,114.17578],["大圍","Tai Wai",22.37276,114.17869],["沙田","Sha Tin",22.38213,114.18691],["火炭","Fo Tan",22.39582,114.1985],["大學","University",22.41366,114.21004],["大埔墟","Tai Po Market",22.44458,114.17039],["太和","Tai Wo",22.45107,114.16118],["粉嶺","Fanling",22.4921,114.13867],["上水","Sheung Shui",22.50162,114.12753],["羅湖","Lo Wu",22.52764,114.11323],["落馬洲","Lok Ma Chau",22.51447,114.06569],["柴灣","Chai Wan",22.26458,114.23711],["杏花邨","Heng Fa Chuen",22.27664,114.23971],["筲箕灣","Shau Kei Wan",22.27923,114.22895],["西灣河","Sai Wan Ho",22.28218,114.22182],["太古","Tai Koo",22.28465,114.21648],["鰂魚涌","Quarry Bay",22.28857,114.2087],["北角","North Point",22.29118,114.20039],["炮台山","Fortress Hill",22.28791,114.19359],["天后","Tin Hau",22.28224,114.19185],["銅鑼灣","Causeway Bay",22.28019,114.18424],["灣仔","Wan Chai",22.27755,114.17263],["中環","Central",22.28215,114.15768],["上環","Sheung Wan",22.2866,114.15201],["西營盤","Sai Ying Pun",22.28551,114.1427],["香港大學","HKU",22.28405,114.13556],["堅尼地城","Kennedy Town",22.28121,114.1284],["調景嶺","Tiu Keng Leng",22.30426,114.25264],["油塘","Yau Tong",22.298,114.237],["藍田","Lam Tin",22.30683,114.23274],["觀塘","Kwun Tong",22.31209,114.2265],["牛頭角","Ngau Tau Kok",22.3155,114.21898],["九龍灣","Kowloon Bay",22.32346,114.214],["彩虹","Choi Hung",22.33497,114.20904],["鑽石山","Diamond Hill",22.34003,114.20165],["黃大仙","Wong Tai Sin",22.34168,114.19387],["樂富","Lok Fu",22.33801,114.18703],["石硤尾","Shek Kip Mei",22.33179,114.16882],["太子","Prince Edward",22.32441,114.16828],["旺角","Mong Kok",22.3193,114.16935],["油麻地","Yau Ma Tei",22.31283,114.17066],["何文田","Ho Man Tin",22.30939,114.18259],["黃埔","Whampoa",22.30481,114.18983],["海洋公園","Ocean Park",22.2487,114.17432],["黃竹坑","Wong Chuk Hang",22.24798,114.16799],["利東","Lei Tung",22.24184,114.156],["海怡半島","South Horizons",22.24284,114.14884],["奧運","Olympic",22.31779,114.16025],["南昌","Nam Cheong",22.32688,114.1535],["荔景","Lai King",22.34834,114.12619],["東涌","Tung Chung",22.28918,113.94127],["康城","LOHAS Park",22.29559,114.26873],["將軍澳","Tseung Kwan O",22.30744,114.26001],["坑口","Hang Hau",22.31574,114.26431],["寶琳","Po Lam",22.32256,114.25787],["屯門","Tuen Mun",22.39511,113.97319],["兆康","Siu Hong",22.41153,113.9788],["天水圍","Tin Shui Wai",22.44788,114.00447],["朗屏","Long Ping",22.44763,114.02545],["元朗","Yuen Long",22.44607,114.03517],["錦上路","Kam Sheung Road",22.43513,114.06318],["荃灣西","Tsuen Wan West",22.36839,114.10966],["美孚","Mei Foo",22.33793,114.13639],["柯士甸","Austin",22.30491,114.16632],["尖東","East Tsim Sha Tsui",22.29531,114.17465],["土瓜灣","To Kwa Wan",22.31791,114.18762],["宋皇臺","Sung Wong Toi",22.32562,114.19061],["啟德","Kai Tak",22.33042,114.19935],["顯徑","Hin Keng",22.36372,114.17074],["車公廟","Che Kung Temple",22.37477,114.18589],["沙田圍","Sha Tin Wai",22.37691,114.19481],["第一城","City One",22.38296,114.20363],["石門","Shek Mun",22.38788,114.20852],["大水坑","Tai Shui Hang",22.40819,114.2226],["恆安","Heng On",22.41786,114.22588],["馬鞍山","Ma On Shan",22.42491,114.23198],["烏溪沙","Wu Kai Sha",22.42915,114.24385],["尖沙咀","Tsim Sha Tsui",22.2977,114.17218],["佐敦","Jordan",22.30481,114.17165],["深水埗","Sham Shui Po",22.33089,114.16212],["長沙灣","Cheung Sha Wan",22.33555,114.15605],["荔枝角","Lai Chi Kok",22.33725,114.14796],["葵芳","Kwai Fong",22.3568,114.12779],["葵興","Kwai Hing",22.36307,114.13122],["大窩口","Tai Wo Hau",22.37076,114.12501],["荃灣","Tsuen Wan",22.37352,114.11808]];
+function startPlaceNames(){
+  const V = map3d.v, Cz = window.Cesium, box = document.createElement('div');
+  box.id = 'places'; map3d.el.append(box);
+  const items = [];
+  PLACE_AREAS.forEach(([z, en, lat, lng, t]) => items.push({z, en, lat, lng, cls:t === 1 ? 'major' : 'minor', max:t === 1 ? 160000 : 17000, rank:t === 1 ? 0 : 2}));
+  PLACE_MTR.forEach(([z, en, lat, lng]) => items.push({z:z + '站', en, lat, lng, cls:'mtr', max:9000, rank:1}));
+  items.sort((a, b) => a.rank - b.rank);
+  items.forEach(i => { i.pos = Cz.Cartesian3.fromDegrees(i.lng, i.lat, 20); i.el = document.createElement('span'); i.el.className = i.cls; box.append(i.el); });
+  let lang = null, last = 0, later = 0;
+  const draw = () => {
+    last = Date.now();
+    if (lang !== LANG){ lang = LANG; items.forEach(i => { i.el.textContent = T(i.en, i.z); i.el.style.display = 'block'; i.w = 0; }); }
+    const W_ = V.canvas.clientWidth, H = V.canvas.clientHeight; if (!W_ || !H) return;
+    const pins = [], names = [], time = V.clock.currentTime, win = p => Cz.SceneTransforms.worldToWindowCoordinates(V.scene, p);
+    V.entities.values.forEach(e => {
+      if (!e.billboard || !e.position) return;
+      const s = win(e.position.getValue(time)); if (!s) return;
+      const w = e.billboard.width.getValue(time), h = e.billboard.height.getValue(time);
+      pins.push([s.x - w / 2, s.y - h, s.x + w / 2, s.y]);
+    });
+    const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    items.forEach(i => {
+      let show = null;
+      if (Cz.Cartesian3.distance(V.camera.positionWC, i.pos) < i.max){
+        const s = win(i.pos);
+        if (s && s.x > 0 && s.x < W_ && s.y > 0 && s.y < H){
+          if (!i.w){ i.el.style.display = 'block'; i.w = i.el.offsetWidth; i.h = i.el.offsetHeight; }
+          // a name never sits on another name; it moves a little to the spot that covers the least of the price pins
+          let best = null;
+          [.2, 1.3, -1, 2.4].forEach(k => {
+            const x = s.x - i.w / 2, y = s.y - i.h / 2 + k * i.h, r = [x, y, x + i.w, y + i.h];
+            if (names.some(q => over(q, [r[0] - 4, r[1] - 2, r[2] + 4, r[3] + 2]))) return;
+            const cover = pins.reduce((n, q) => n + over(q, r), 0) / (i.w * i.h);
+            if (!best || cover < best.cover - .05) best = {x, y, r, cover};
+          });
+          if (best && (i.rank < 2 || best.cover < .35)){ names.push(best.r); show = [Math.round(best.x), Math.round(best.y)]; }
+        }
+      }
+      if (show){ i.el.style.display = 'block'; i.el.style.transform = `translate(${show[0]}px,${show[1]}px)`; }
+      else i.el.style.display = 'none';
+    });
+  };
+  // redraw with the map, a little less often than every frame
+  V.scene.postRender.addEventListener(() => { clearTimeout(later); if (Date.now() - last > 33) draw(); else later = setTimeout(draw, 40); });
+  V.scene.requestRender();
+}
+const placeWait = setInterval(() => { if (map3d && map3d.v){ clearInterval(placeWait); startPlaceNames(); } }, 300);
 window.__lotlineInit = init;
 </script>
 <script>
