@@ -993,7 +993,7 @@ body.nolegend #legTab{border-radius:0 6px 6px 0}
 <style>#btnLabels{display:none!important}#attrgov{position:absolute;right:62px;bottom:2px;z-index:4;font-size:10.5px;color:#34484C;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px 6px 0 0;pointer-events:none;white-space:nowrap}body.v2d #attrgov{display:none}.cesium-viewer,.cesium-widget,.cesium-widget canvas{width:100%;height:100%}@media (max-width:860px){#attrgov{left:206px;right:62px;bottom:2px;font-size:8.5px;line-height:1.2;white-space:normal;border-radius:6px}}</style>
 <link rel="stylesheet" href="../site.css?v=1">
 <style>#places{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
-#places span{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;font-size:11.5px;font-weight:600;line-height:16px;text-shadow:-1px -1px 0 #13272D,1px -1px 0 #13272D,-1px 1px 0 #13272D,1px 1px 0 #13272D,0 0 4px rgba(0,0,0,.9)}
+#places span{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;font-size:11.5px;font-weight:600;line-height:16px;text-shadow:-1px -1px 0 #13272D,1px -1px 0 #13272D,-1px 1px 0 #13272D,1px 1px 0 #13272D;will-change:transform}
 #places img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;transform-origin:0 0}
 #places .major{font-size:15px;font-weight:700;letter-spacing:.08em}
 #places .place{font-size:13px;font-weight:700}
@@ -2668,7 +2668,7 @@ function readTile(buf, x, y, z){
 const labelLang = () => LANG === 'en' ? 'en' : LANG === 'sc' ? 'sc' : 'tc';
 // fetch the tiles around the middle of the view, at a detail that suits the distance
 function wantNames(){
-  if (LB.off || !map3d || !map3d.v || V2.on) return;
+  if (LB.off || LB.moving || !map3d || !map3d.v || V2.on) return;
   const c = camNow(); if (!c) return;
   const z = c.range < 2600 ? 15 : c.range < 5200 ? 14 : c.range < 10500 ? 13 : c.range < 21000 ? 12 : c.range < 42000 ? 11 : 10;
   const lang = labelLang(), R = Math.max(700, Math.min(30000, c.range * 1.1)), dLat = R / 111000, dLng = R / 103000, cx = tileX(c.lng, z), cy = tileY(c.lat, z), list = [];
@@ -2714,6 +2714,7 @@ function startNames(){
     const keep = new Set(LB.items);
     made.forEach(i => { if (!keep.has(i)){ i.el.remove(); i.el = null; made.delete(i); shown.delete(i); } });
   };
+  const move = (i, s) => { i.el.style.transform = `translate3d(${(s.x + i.dx).toFixed(1)}px,${(s.y + i.dy).toFixed(1)}px,0)${i.rot}`; };
   const draw = () => {
     if (LB.off || V2.on) return;
     last = Date.now();
@@ -2737,7 +2738,7 @@ function startNames(){
       measure(i);
       const again = seen.get(i.text);
       if (again && (!i.road || again.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 260))) continue;   // one of each name, streets every so often
-      let tf = '', r = null;
+      let r = null;
       if (i.a){
         const p = win(i.pa || (i.pa = Cz.Cartesian3.fromDegrees(i.a.lng, i.a.lat, 3))), q = win(i.pb || (i.pb = Cz.Cartesian3.fromDegrees(i.b.lng, i.b.lat, 3)));
         if (!p || !q) continue;
@@ -2745,7 +2746,7 @@ function startNames(){
         const co = Math.abs(Math.cos(ang * Math.PI / 180)), si = Math.abs(Math.sin(ang * Math.PI / 180)), bw = i.w * co + i.h * si, bh = i.w * si + i.h * co;
         r = [s.x - bw / 2, s.y - bh / 2, s.x + bw / 2, s.y + bh / 2];
         if (clash(r) || covered(r) > .5) continue;
-        tf = `translate(${Math.round(s.x - i.w / 2)}px,${Math.round(s.y - i.h / 2)}px) rotate(${ang.toFixed(1)}deg)`;
+        i.dx = -i.w / 2; i.dy = -i.h / 2; i.rot = ` rotate(${ang.toFixed(1)}deg)`;
       } else {
         // an icon sits on its spot with the name beside it; a plain name is centred. It moves a little to cover the fewest price pins
         const icon = i.cls === 'mtr' || i.cls.startsWith('poi'), x = s.x - (icon ? 8 : i.w / 2);
@@ -2757,24 +2758,51 @@ function startNames(){
           if (!best || cover < best.cover - .05) best = {y, r:b, cover};
         });
         if (!best || (i.rank >= 3 && best.cover >= .35)) continue;
-        r = best.r; tf = `translate(${Math.round(x)}px,${Math.round(best.y)}px)`;
+        r = best.r; i.dx = x - s.x; i.dy = best.y - s.y; i.rot = '';
       }
       names.push(r); now.add(i); (seen.get(i.text) || seen.set(i.text, []).get(i.text)).push(s);
-      element(i).style.display = 'block'; i.el.style.transform = tf;
+      element(i).style.display = 'block'; move(i, s);
     }
     shown.forEach(i => { if (!now.has(i) && i.el) i.el.style.display = 'none'; });
     shown = now;
   };
-  // redraw with the map, a little less often than every frame
-  V.scene.postRender.addEventListener(() => { clearTimeout(later); if (Date.now() - last > 40) draw(); else later = setTimeout(draw, 50); });
+  // While the map is moving, the names already chosen just travel with it, which is cheap. Choosing them again waits until it stops
+  // (or happens now and then during a long drag, so new ground does not stay bare).
+  const follow = () => shown.forEach(i => { if (!i.el) return; const s = Cz.SceneTransforms.worldToWindowCoordinates(V.scene, i.pos); if (s) move(i, s); });
+  LB.stopped = () => { wantNames(); V.scene.requestRender(); };
+  V.scene.postRender.addEventListener(() => {
+    clearTimeout(later);
+    const since = Date.now() - last;
+    if (LB.moving){ if (since > 900) draw(); else follow(); later = setTimeout(draw, 600); }
+    else if (since > 120) draw(); else { follow(); later = setTimeout(draw, 130); }
+  });
   const timer = setInterval(() => {
     // no names from the vector service (refused, or not in the shape expected): use the picture labels instead
-    if ((LB.fails >= 6 && !LB.got) || (LB.got >= 6 && !LB.named)){ LB.off = true; clearInterval(timer); clearTimeout(later); box.remove(); return startMapLabels(); }
+    // judged only once every tile asked for has answered: tiles over open sea come back empty, and may well come back first
+    const answered = LB.want && LB.want.split(',').every(k => LB.tiles.get(k));
+    if (answered && ((LB.fails >= 6 && !LB.got) || (LB.got >= 6 && !LB.named))){ LB.off = true; clearInterval(timer); clearTimeout(later); box.remove(); return startMapLabels(); }
     wantNames();
   }, 500);
   V.scene.requestRender();
 }
-const labelWait = setInterval(() => { if (map3d && map3d.v && !BOOT.wait){ clearInterval(labelWait); startNames(); } }, 300);
+// Is the map being moved? Judged by where the camera is and where it points. (Cesium's own moveStart also fires when only the
+// drawing resolution changes, which would keep the picture soft for good.) While it moves it is drawn a little softer, so that it
+// keeps up with the finger, and sharp again as soon as it rests.
+function watchDrag(){
+  const V = map3d.v, Cz = window.Cesium, at = new Cz.Cartesian3(), to = new Cz.Cartesian3(), dpr = window.devicePixelRatio || 1;
+  const sharp = Math.min(1, 2 / dpr), quick = Math.min(sharp, 1.25 / dpr);
+  let t = 0, first = true;
+  V.scene.preRender.addEventListener(() => {
+    const c = V.camera;
+    if (Cz.Cartesian3.equalsEpsilon(c.positionWC, at, 0, .05) && Cz.Cartesian3.equalsEpsilon(c.directionWC, to, 0, 1e-6)) return;
+    Cz.Cartesian3.clone(c.positionWC, at); Cz.Cartesian3.clone(c.directionWC, to);
+    if (first){ first = false; return; }
+    if (!LB.moving){ LB.moving = true; V.resolutionScale = quick; }
+    clearTimeout(t);
+    t = setTimeout(() => { LB.moving = false; V.resolutionScale = sharp; if (LB.stopped) LB.stopped(); V.scene.requestRender(); }, 300);
+  });
+}
+const labelWait = setInterval(() => { if (map3d && map3d.v && !BOOT.wait){ clearInterval(labelWait); watchDrag(); startNames(); } }, 300);
 // the fallback: picture labels laid on the ground
 function startMapLabels(){
   const V = map3d.v, Cz = window.Cesium, box = document.createElement('div');
