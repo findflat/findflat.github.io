@@ -1244,8 +1244,11 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
 });
 /* ---------- sample listings (invented, for demo only) ----------
    Added to buildings that have no real listing so the map isn't empty. Prices are set from the area's
-   price per sq ft and scaled 1.4x to sit near the asking prices on the real listings. The total is sized to the roughly 32,000 secondary sale listings reported for Hong Kong in September 2026. ?samples=0 turns them off. */
+   price per sq ft, or the estate's own where it was checked against December 2026 sales. The total is sized to the roughly 32,000 secondary sale listings reported for Hong Kong in September 2026. ?samples=0 turns them off. */
 (function addSamples(){
+  const DISTRICT_PSF = {CW:21000, WC:20500, EA:14500, SO:16500, YTM:17500, KC:16000, SSP:13500, KWT:13000, WTS:13000, ST:13500, TW:13000, KT:12000, SK:12000, TP:12000, TM:11200, YL:10500, IS:10500, NT:10500};
+  const ESTATE_PSF = [[/^City One/i, 13800], [/^Mei Foo/i, 11600], [/^Whampoa Garden/i, 15000], [/^Heng Fa Chuen/i, 14000], [/^Amoy Gardens/i, 13000],
+    [/^Telford Gardens/i, 11600], [/^The Belcher/i, 25000], [/Yoho Midtown/i, 14600], [/^Tai Po Centre/i, 12400], [/Tuen Mun Town Plaza/i, 11500], [/^Caribbean Coast/i, 10400]];
   try { if (new URLSearchParams(location.search).get('samples') === '0') return; } catch (e) {}
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = a => a[Math.floor(rnd() * a.length)], between = (a, c) => a + rnd() * (c - a);
@@ -1253,13 +1256,16 @@ if (typeof WIDE !== 'undefined' && typeof PROPERTY_LOCATIONS !== 'undefined'){
   BUILDINGS.forEach(b => {
     if (b.listings.length || (b.kind !== 'res' && b.kind !== 'mfsc') || !b.floors || b.pointOnly) return;
     if (rnd() > .6) return;   // about 4 in 10 buildings have nothing listed
-    const base = (AREA_PSF[b.area || b.d] || 12000) * 1.4, n = 1 + Math.floor(rnd() * 6);
+    // saleable price per sq ft: estates checked one by one first, then a figure for the district (rougher)
+    const estate = ESTATE_PSF.find(e => e[0].test(b.name || ''));
+    const base = estate ? estate[1] : DISTRICT_PSF[b.area || b.d] || 12500, n = 1 + Math.floor(rnd() * 6);
     for (let i = 0; i < n; i++){
       const mode = rnd() < .75 ? 'buy' : 'rent';
       const size = Math.round(between(330, 1050) / 5) * 5, beds = size < 480 ? 1 : size < 720 ? 2 : size < 1000 ? 3 : 4;
       const fl = Math.floor(between(1, Math.max(2, b.floors - 1))), zone = fl < b.floors / 3 ? 'low' : fl < b.floors * 2 / 3 ? 'mid' : 'high';
-      const psf = Math.round(base * (1 + .006 * fl) * between(.92, 1.08) / 10) * 10;
-      const total = mode === 'buy' ? Math.round(psf * size / 1e4) * 1e4 : Math.round(psf * size / 520 / 500) * 500;
+      const psf = Math.round(base * (1 + .004 * (fl - b.floors / 2)) * between(.94, 1.06) / 10) * 10;   // higher floors a little dearer
+      const per = 300 + 110 * Math.max(0, Math.min(1, (psf - 11000) / 14000));   // dearer flats yield less, so rent is a smaller part of the price
+      const total = mode === 'buy' ? Math.round(psf * size / 1e4) * 1e4 : Math.round(psf * size / per / 500) * 500;
       b.listings.push({sample:true, mode, size, beds, zone, zoneOnly:true, flat:'ABCDEF'[Math.floor(rnd() * 6)], id:id++, b:b.id, kind:'res',
         price:mode === 'buy' ? total / 1e6 : total, psf:mode === 'buy' ? psf : Math.round(total / size)});
     }
